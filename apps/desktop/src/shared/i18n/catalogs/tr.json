@@ -189,6 +189,9 @@
     "app-menu.view.outline-row": {
       "message": "Ana hat satırını göster"
     },
+    "app-menu.view.todos": {
+      "message": "Yapılacakları göster"
+    },
     "app-menu.view.inlay-hints": {
       "message": "Satır içi ipuçlarını göster"
     },
@@ -3186,6 +3189,18 @@
     "lint-rule.RMS4013.title": {
       "message": "Arazi değil"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "Aktör alanı hiç oluşturulmuyor"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "Aktör alanı numarası 1’den küçük"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "Aktör alanı daha sonra oluşturuluyor"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "Aktör alanı yarıçapı yok sayılıyor"
+    },
     "map-icon.generate": {
       "message": "Harita simgesi üret"
     },
@@ -3518,6 +3533,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "Canlı üretim aşamaları sonraki çalıştırmadan itibaren gizlenecek"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "Bu haritada aktör alanı yok"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "Aktör alanlarını görmek için haritayı çalıştırın"
     },
     "workbench.bottom-panel.label": {
       "message": "Sorunlar ve çıktı paneli"
@@ -4126,7 +4147,7 @@
       "message": "Yan yana"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "Önizleme editörün arkasında"
+      "message": "Katmanlı"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "Yalnızca editör"
@@ -4211,6 +4232,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "Kod parçacığı olarak kaydet…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "Aktör alanı ata"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "Aktör alanlarından kaçın…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "Yapılacak ekle"
+    },
+    "code-editor.todos.label": {
+      "message": "Yapılacaklar"
+    },
+    "code-editor.todos.title": {
+      "message": "Yapılacaklar"
+    },
+    "code-editor.todos.expand": {
+      "message": "Yapılacakları göster ({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "Yapılacak ekle"
+    },
+    "code-editor.todos.collapse": {
+      "message": "Yapılacakları gizle"
+    },
+    "code-editor.todos.none": {
+      "message": "Yapılacak yok"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "Boş yapılacak"
+    },
+    "code-editor.todos.done": {
+      "message": "Tamamlandı: {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "Tamamlandı olarak işaretle"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, satır {line}"
+    },
+    "code-editor.todos.archived": {
+      "message": "Arşivlenenler"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "Tümünü sil"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, satır {line}, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "Kalıcı olarak sil: {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "Geri yükle: {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "İmlecin olduğu yere geri yükle"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "Kalıcı olarak sil"
     },
     "code-editor.snippets.group.own": {
       "message": "Kod parçacıklarım"
@@ -4412,6 +4493,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "Bu çalışma alanında {code} kuralını kapat"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "Aktör alanı ata: {number}"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "Editör modeli kullanılamıyor."
@@ -5036,6 +5120,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "Yardımcı nesneleri gizle ({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "Seçim"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "Aktör alanları"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "Aktör alanları"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "Aktör alanlarını filtrele"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "Aktör alanı satırları"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "Alan {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "Aktör alanı {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "Yarıçap {radius}: {side} × {side} kare"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "Yarıçaplar {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "Sabit bir yerdeki kare alan"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "Oluşturduğu aktör alanı: {number}"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, one {{count} kare alan} other {{count} kare alan}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "Oyuncular için: {players}"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "Hiçbir oyuncu için değil"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, one {Kaynağı aç: {name}, {count} kare alan} other {Kaynağı aç: {name}, {count} kare alan}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, one {Listelenmeyen {count} kare alan daha} other {Listelenmeyen {count} kare alan daha}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "Tüm aktör alanları"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "Kaçın: aktör alanı {number}"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "bu haritada yok"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "Tüm aktör alanlarından kaçın"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "Gizle: alan {number}"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "Göster: alan {number}"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "Tüm aktör alanlarını gizle"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "Tüm aktör alanlarını göster"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "Aktör alanları listesini aç"
     },
     "preview-panel.fixtures.label": {
       "message": "Dahili geliştirme test verileri"

@@ -27,6 +27,7 @@ export interface ExternalLanguageIntegrationOptions {
   publishOutput(message: OutputMessage): void;
   publishDiagnostics(params: unknown): void;
   onAvailabilityChanged(): void;
+  xsBuiltInNames: () => ReadonlySet<string>;
 }
 
 export function createExternalLanguageServers(
@@ -55,6 +56,7 @@ export function createExternalLanguageServers(
       }
     },
     readDiskText,
+    knownNames: (language) => (language === 'xs' ? options.xsBuiltInNames() : null),
     clientVersion: options.clientVersion,
   });
 }

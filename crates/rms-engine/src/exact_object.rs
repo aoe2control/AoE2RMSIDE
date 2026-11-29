@@ -1824,10 +1824,12 @@ pub(crate) fn resolve_exact_object_state_with_substages(
                 descriptor_operations[descriptor_index],
                 &crate::StageView {
                     terrain: &foundation_map.terrain[..],
+                    layer: &foundation_map.land_id[..],
                     elevation: None,
                     tile_operations: &foundation_map.operation_indices[..],
                     objects: &objects[piece_count..],
                     object_operations: &object_operation_indices[piece_count..],
+                    actor_areas: &actor_areas.logical,
                 },
             );
         }
@@ -1881,10 +1883,12 @@ pub(crate) fn resolve_exact_object_state_with_substages(
         }
         observer.substage(&crate::StageView {
             terrain: &foundation_map.terrain[..],
+            layer: &foundation_map.land_id[..],
             elevation: None,
             tile_operations: &foundation_map.operation_indices[..],
             objects: &objects,
             object_operations: &object_operation_indices,
+            actor_areas: &actor_areas.logical,
         });
         if observe_boundaries && last_of_operation {
             observer.boundary(
@@ -1892,10 +1896,12 @@ pub(crate) fn resolve_exact_object_state_with_substages(
                 descriptor_operations[descriptor_index],
                 &crate::StageView {
                     terrain: &foundation_map.terrain[..],
+                    layer: &foundation_map.land_id[..],
                     elevation: None,
                     tile_operations: &foundation_map.operation_indices[..],
                     objects: &objects[piece_count..],
                     object_operations: &object_operation_indices[piece_count..],
+                    actor_areas: &actor_areas.logical,
                 },
             );
         }

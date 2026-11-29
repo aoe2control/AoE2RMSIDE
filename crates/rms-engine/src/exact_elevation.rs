@@ -423,10 +423,12 @@ pub fn resolve_exact_elevation_state(
 fn boundary_view<'a>(land: &'a ExactLandState, elevation: &'a [i16]) -> crate::StageView<'a> {
     crate::StageView {
         terrain: &land.terrain,
+        layer: &land.elevation_land_id,
         elevation: Some(elevation),
         tile_operations: &land.tile_operation_indices,
         objects: &[],
         object_operations: &[],
+        actor_areas: &[],
     }
 }
 

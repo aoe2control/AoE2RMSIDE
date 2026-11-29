@@ -197,6 +197,9 @@
     "app-menu.view.outline-row": {
       "message": "개요 줄 표시"
     },
+    "app-menu.view.todos": {
+      "message": "할 일 표시"
+    },
     "app-menu.view.inlay-hints": {
       "message": "인레이 힌트 표시"
     },
@@ -3194,6 +3197,18 @@
     "lint-rule.RMS4013.title": {
       "message": "지형이 아님"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "칠해지지 않은 액터 영역"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "1 미만의 액터 영역"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "나중에 칠해지는 액터 영역"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "무시되는 액터 영역 반경"
+    },
     "map-icon.generate": {
       "message": "맵 아이콘 생성"
     },
@@ -3526,6 +3541,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "다음 실행부터 생성 단계를 실시간으로 표시하지 않습니다"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "이 맵에는 액터 영역이 없습니다"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "액터 영역을 보려면 맵을 실행하세요"
     },
     "workbench.bottom-panel.label": {
       "message": "문제 및 출력 패널"
@@ -4134,7 +4155,7 @@
       "message": "나란히 보기"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "편집기 뒤에 미리 보기"
+      "message": "겹쳐 보기"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "편집기만"
@@ -4219,6 +4240,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "코드 조각으로 저장…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "액터 영역 할당"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "액터 영역 회피…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "할 일 추가"
+    },
+    "code-editor.todos.label": {
+      "message": "할 일"
+    },
+    "code-editor.todos.title": {
+      "message": "할 일"
+    },
+    "code-editor.todos.expand": {
+      "message": "할 일 표시({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "할 일 추가"
+    },
+    "code-editor.todos.collapse": {
+      "message": "할 일 접기"
+    },
+    "code-editor.todos.none": {
+      "message": "할 일 없음"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "빈 할 일"
+    },
+    "code-editor.todos.done": {
+      "message": "완료로 표시: {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "완료로 표시"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, {line}행"
+    },
+    "code-editor.todos.archived": {
+      "message": "보관됨"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "모두 삭제"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, {line}행, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "영구 삭제: {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "복원: {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "커서 위치에 복원"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "영구 삭제"
     },
     "code-editor.snippets.group.own": {
       "message": "내 코드 조각"
@@ -4420,6 +4501,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "이 작업 공간에서 {code} 끄기"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "액터 영역 {number} 할당"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "편집기 모델을 사용할 수 없습니다."
@@ -5044,6 +5128,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "보조 오브젝트 숨기기({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "선택 영역"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "액터 영역"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "액터 영역"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "액터 영역 필터"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "액터 영역 목록"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "영역 {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "액터 영역 {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "반경 {radius}: {side} × {side} 타일"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "반경 {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "고정 위치의 사각형"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "액터 영역 {number} 칠함"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, other {사각형 {count}개}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "플레이어 {players}용"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "플레이어 지정 없음"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, other {{name}의 소스 열기, 사각형 {count}개}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, other {목록에 없는 사각형 {count}개 더 있음}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "모든 액터 영역"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "액터 영역 {number} 회피"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "이 맵에 없음"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "모든 액터 영역 회피"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "영역 {number} 숨기기"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "영역 {number} 표시"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "모든 액터 영역 숨기기"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "모든 액터 영역 표시"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "액터 영역 목록 열기"
     },
     "preview-panel.fixtures.label": {
       "message": "내부 개발용 테스트 데이터"

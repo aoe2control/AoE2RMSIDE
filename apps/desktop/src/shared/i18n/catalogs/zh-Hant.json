@@ -197,6 +197,9 @@
     "app-menu.view.outline-row": {
       "message": "顯示大綱列"
     },
+    "app-menu.view.todos": {
+      "message": "顯示待辦事項"
+    },
     "app-menu.view.inlay-hints": {
       "message": "顯示行內提示"
     },
@@ -3194,6 +3197,18 @@
     "lint-rule.RMS4013.title": {
       "message": "不是地形"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "角色區域未繪製"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "角色區域小於 1"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "角色區域繪製過晚"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "角色區域半徑被忽略"
+    },
     "map-icon.generate": {
       "message": "產生地圖圖示"
     },
@@ -3526,6 +3541,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "從下次執行起隱藏即時產生階段"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "此地圖沒有角色區域"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "執行地圖以查看其角色區域"
     },
     "workbench.bottom-panel.label": {
       "message": "問題與輸出面板"
@@ -4134,7 +4155,7 @@
       "message": "並排"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "預覽位於編輯器後方"
+      "message": "層疊"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "僅編輯器"
@@ -4219,6 +4240,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "儲存為程式碼片段…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "指派角色區域"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "避開角色區域…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "新增待辦事項"
+    },
+    "code-editor.todos.label": {
+      "message": "待辦事項"
+    },
+    "code-editor.todos.title": {
+      "message": "待辦事項"
+    },
+    "code-editor.todos.expand": {
+      "message": "顯示待辦事項（{count}）"
+    },
+    "code-editor.todos.add": {
+      "message": "新增待辦事項"
+    },
+    "code-editor.todos.collapse": {
+      "message": "收合待辦事項"
+    },
+    "code-editor.todos.none": {
+      "message": "沒有待辦事項"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "空白待辦事項"
+    },
+    "code-editor.todos.done": {
+      "message": "標示為完成：{text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "標示為完成"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}，第 {line} 行"
+    },
+    "code-editor.todos.archived": {
+      "message": "已封存"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "全部刪除"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}，第 {line} 行，{date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "永久刪除：{text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "還原：{text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "在游標處還原"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "永久刪除"
     },
     "code-editor.snippets.group.own": {
       "message": "我的程式碼片段"
@@ -4420,6 +4501,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "在此工作區停用 {code}"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "指派角色區域 {number}"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "編輯器模型無法使用。"
@@ -5044,6 +5128,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "隱藏輔助物件（{count}）"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "選取範圍"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "角色區域"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "角色區域"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "篩選角色區域"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "角色區域清單"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "區域 {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "角色區域 {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "（{radius}）"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "半徑 {radius}：{side} × {side} 格"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "半徑 {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "位於固定位置的正方形"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "繪製角色區域 {number}"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, other {{count} 個正方形}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "用於玩家 {players}"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "未指定玩家"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, other {開啟 {name} 的原始碼，{count} 個正方形}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, other {另有 {count} 個正方形未列出}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "所有角色區域"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "避開角色區域 {number}"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "不在此地圖上"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "避開所有角色區域"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "隱藏區域 {number}"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "顯示區域 {number}"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "隱藏所有角色區域"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "顯示所有角色區域"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "開啟角色區域清單"
     },
     "preview-panel.fixtures.label": {
       "message": "內部開發測試範例"

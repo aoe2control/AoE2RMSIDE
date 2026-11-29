@@ -177,7 +177,8 @@ import {
   resolveDeploymentUserProfile,
 } from './installation-discovery';
 import { NativeSupervisor, type NativePaths } from './native-supervisor';
-import { XsEnvironmentSource, type XsEnvironmentState } from './xs-environment';
+import { xsBuiltInNames } from './xs-builtin-names';
+import { XsEnvironmentSource, type XsEnvironmentState, type XsGameBuild } from './xs-environment';
 import { xsStartCheckRequest, xsStartCheckWanted } from './xs-start-report';
 import * as latencyProbe from './latency-probe';
 import { ExecutionLease, type ExecutionLeaseOptions } from './execution-lease';
@@ -392,6 +393,7 @@ let mainWindow: BrowserWindow | undefined;
 let supervisor: NativeSupervisor | undefined;
 let languageDiagnosticAdmission: LanguageDiagnosticAdmission | undefined;
 let externalLanguageServers: ExternalLanguageServers | undefined;
+let languageXsGameBuild: XsGameBuild | null = null;
 let scheduleEditorInventoryRefresh = () => {};
 let disposeEditorInventory = () => {};
 let shuttingDown = false;
@@ -413,6 +415,7 @@ let mapTransitionsPreference = true;
 let xsStartCheckPreference = true;
 let inlayHintsPreference = true;
 let outlineRowPreference = true;
+let todosPreference = true;
 let deletePermanentlyPreference = false;
 let rmsLintRuleSettings: RmsLintWorkspaceRules[] = [];
 let localeService: LocaleService | undefined;
@@ -945,6 +948,7 @@ async function createApplication(): Promise<void> {
     onAvailabilityChanged: () => {
       if (!shuttingDown) refreshApplicationMenu();
     },
+    xsBuiltInNames: () => xsBuiltInNames(languageXsGameBuild),
   });
   recoveryStoreInstance = new RecoveryStore(userDataPath);
   ownSnippetStore = new OwnSnippetStore(userDataPath, (reset) =>
@@ -984,6 +988,7 @@ async function createApplication(): Promise<void> {
   xsStartCheckPreference = initialSession.xsStartCheck;
   inlayHintsPreference = initialSession.inlayHints;
   outlineRowPreference = initialSession.outlineRow;
+  todosPreference = initialSession.todos;
   deletePermanentlyPreference = initialSession.deletePermanently;
   rmsLintRuleSettings = initialSession.rmsLintRules;
   installationKind = await detectInstallationKind({
@@ -1689,6 +1694,19 @@ function createApplicationMenu(): Menu {
             outlineRowPreference = enabled;
             void desktopSessionStore?.updateOutlineRow(enabled);
             publishMenuAction({ type: 'set-outline-row', enabled });
+          },
+        },
+        {
+          id: 'view.todos',
+          label: t('app-menu.view.todos'),
+          type: 'checkbox',
+          checked: todosPreference,
+          click: (item) => {
+            const enabled = item.checked === todosPreference ? !todosPreference : item.checked;
+            item.checked = enabled;
+            todosPreference = enabled;
+            void desktopSessionStore?.updateTodos(enabled);
+            publishMenuAction({ type: 'set-todos', enabled });
           },
         },
         {
@@ -3018,6 +3036,7 @@ function registerIpc(
       languageContentSelection?.profileId ?? languageGameVersionProfileId,
     );
     xsEnvironmentState = state;
+    languageXsGameBuild = state.payload.gameBuild;
     const previousContext = nativeSupervisor.languageEditorContextEpoch();
     nativeSupervisor.updateLanguageXsEnvironment(state.payload);
     if (previousContext !== nativeSupervisor.languageEditorContextEpoch())
@@ -3314,6 +3333,9 @@ function registerIpc(
     outlineRowPreference = authorized.outlineRow;
     const outlineRowMenuItem = applicationMenu?.getMenuItemById('view.outline-row');
     if (outlineRowMenuItem) outlineRowMenuItem.checked = outlineRowPreference;
+    todosPreference = authorized.todos;
+    const todosMenuItem = applicationMenu?.getMenuItemById('view.todos');
+    if (todosMenuItem) todosMenuItem.checked = todosPreference;
     deletePermanentlyPreference = authorized.deletePermanently;
     const deleteMenuItem = applicationMenu?.getMenuItemById('edit.delete-permanently');
     if (deleteMenuItem) deleteMenuItem.checked = deletePermanentlyPreference;

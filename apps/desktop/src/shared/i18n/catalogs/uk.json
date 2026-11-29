@@ -189,6 +189,9 @@
     "app-menu.view.outline-row": {
       "message": "Показувати рядок структури"
     },
+    "app-menu.view.todos": {
+      "message": "Показувати завдання"
+    },
     "app-menu.view.inlay-hints": {
       "message": "Показувати вбудовані підказки"
     },
@@ -3186,6 +3189,18 @@
     "lint-rule.RMS4013.title": {
       "message": "Не місцевість"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "Область актора ніде не створюється"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "Номер області актора менший за 1"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "Область актора створюється пізніше"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "Радіус області актора ігнорується"
+    },
     "map-icon.generate": {
       "message": "Створити піктограму мапи"
     },
@@ -3518,6 +3533,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "Показ етапів генерування в реальному часі вимкнеться з наступного запуску"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "На цій мапі немає областей актора"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "Запустіть мапу, щоб побачити її області актора"
     },
     "workbench.bottom-panel.label": {
       "message": "Панель проблем і виводу"
@@ -4126,7 +4147,7 @@
       "message": "Поруч"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "Перегляд за редактором"
+      "message": "Шарами"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "Лише редактор"
@@ -4211,6 +4232,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "Зберегти як фрагмент…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "Призначити область актора"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "Уникати областей актора…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "Додати завдання"
+    },
+    "code-editor.todos.label": {
+      "message": "Завдання"
+    },
+    "code-editor.todos.title": {
+      "message": "Завдання"
+    },
+    "code-editor.todos.expand": {
+      "message": "Показати завдання ({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "Додати завдання"
+    },
+    "code-editor.todos.collapse": {
+      "message": "Згорнути завдання"
+    },
+    "code-editor.todos.none": {
+      "message": "Немає завдань"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "Порожнє завдання"
+    },
+    "code-editor.todos.done": {
+      "message": "Виконано: {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "Позначити виконаним"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, рядок {line}"
+    },
+    "code-editor.todos.archived": {
+      "message": "Заархівовані"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "Видалити все"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, рядок {line}, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "Видалити назавжди: {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "Відновити: {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "Відновити біля курсора"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "Видалити назавжди"
     },
     "code-editor.snippets.group.own": {
       "message": "Мої фрагменти"
@@ -4412,6 +4493,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "Вимкнути {code} у цій робочій області"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "Призначити область актора {number}"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "Модель редактора недоступна."
@@ -5036,6 +5120,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "Приховати допоміжні об’єкти ({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "Вибір"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "Області актора"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "Області актора"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "Фільтрувати області актора"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "Рядки областей актора"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "Область {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "Область актора {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "Радіус {radius}: {side} × {side} клітинок"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "Радіуси {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "Квадрат у заданому місці"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "Створює область актора {number}"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, one {{count} квадрат} few {{count} квадрати} many {{count} квадратів} other {{count} квадрата}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "Для гравців {players}"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "Ні для якого гравця"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, one {Відкрити код: {name}, {count} квадрат} few {Відкрити код: {name}, {count} квадрати} many {Відкрити код: {name}, {count} квадратів} other {Відкрити код: {name}, {count} квадрата}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, one {Ще {count} квадрат не показано} few {Ще {count} квадрати не показано} many {Ще {count} квадратів не показано} other {Ще {count} квадрата не показано}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "Усі області актора"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "Уникати області актора {number}"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "немає на цій мапі"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "Уникати всіх областей актора"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "Приховати область {number}"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "Показати область {number}"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "Приховати всі області актора"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "Показати всі області актора"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "Відкрити список «Області актора»"
     },
     "preview-panel.fixtures.label": {
       "message": "Внутрішні тестові зразки"

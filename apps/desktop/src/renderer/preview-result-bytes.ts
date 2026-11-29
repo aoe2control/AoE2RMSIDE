@@ -22,6 +22,7 @@ export function previewResultBytes(result: PreviewGenerationResult): number {
     (result.cliffPieceInstanceIdsLe?.byteLength ?? 0) +
     (result.appearanceInstanceIdsLe?.byteLength ?? 0) +
     (result.startVisionLe?.byteLength ?? 0) +
+    (result.actorAreas?.recordsLe.byteLength ?? 0) +
     (result.scenario?.objectHeights256Le.byteLength ?? 0) +
     result.layerIdsLe.byteLength +
     result.flagsLe.byteLength +

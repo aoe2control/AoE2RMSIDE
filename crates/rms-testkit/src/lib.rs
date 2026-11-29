@@ -451,6 +451,7 @@ impl GenerationBackend for SyntheticGenerationBackend {
             omitted_placement_records: 0,
             world_roster: None,
             object_instance_identities: rms_engine::ObjectInstanceIdentities::NotModelled,
+            actor_areas: Vec::new(),
         };
         map.finalize_semantic_hash()?;
         map.validate()?;

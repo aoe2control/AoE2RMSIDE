@@ -45,9 +45,11 @@ import {
   type ContainerChild,
 } from 'pixi.js';
 import {
+  Check,
   ChevronUp,
   Copy,
   Eye,
+  EyeOff,
   Grid3x3,
   MousePointer2,
   Ruler,
@@ -57,6 +59,31 @@ import {
   TreePine,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { actorAreaTileBounds, decodeActorAreas } from '../shared/actor-areas';
+import {
+  actorAreaList,
+  actorAreaListRows,
+  actorAreaNumbersInSource,
+  actorAreaRowTiles,
+  actorAreaColor,
+  actorAreaRadiusText,
+  filterActorAreaList,
+  markedActorAreaKeys,
+  rmsIntegerConstants,
+  utf8Range,
+  everyActorAreaHidden,
+  noHiddenActorAreas,
+  shownActorAreas,
+  withActorAreaVisibility,
+  withAreasNotOnMap,
+  type ActorAreaList,
+  type ActorAreaListRow,
+  type ActorAreaPainter,
+} from './preview-actor-areas';
+import type { ActorAreaAvoidAnswer, AvoidTarget } from './actor-area-avoid';
+import { previewSourceContents } from './preview-source-content';
+import { sameSourceIdentity } from './source-identity';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -360,10 +387,12 @@ import {
   layerResourceTotals,
   legendHighlightKey,
   objectNameForId,
+  operationIndex,
   operationTileIndices,
   operationWrittenTiles,
   ownerPreviewColor,
   partitionHelperLayers,
+  presentedObjectMaterial,
   previewHelperObjectIds,
   previewLegendFilterMatches,
   previewLegendLabels,
@@ -476,11 +505,14 @@ import { holdPixiSystemTicker } from './pixi-system-ticker';
 
 const previewPadding = 28;
 const noHighlightTiles: readonly number[] = [];
+const noLegendLayers: AggregatedSelectionLayer[] = [];
+const noMarkedActorAreas: ReadonlySet<string> = new Set();
 const narrowPreviewWidth = 380;
 type PreviewPointerGesture =
   ({ kind: 'selection' } & PreviewSelectionDrag) | ({ kind: 'pan' } & PreviewPanDrag);
 
 interface DiagnosticOverlays {
+  actorAreas: boolean;
   cliffs: boolean;
   connectionTerrain: boolean;
   connections: ConnectionOverlayMode;
@@ -489,6 +521,7 @@ interface DiagnosticOverlays {
 }
 
 const initialOverlays: DiagnosticOverlays = {
+  actorAreas: false,
   cliffs: true,
   connectionTerrain: true,
   connections: 'off',
@@ -1439,6 +1472,7 @@ export function PreviewPanel() {
     [ruler],
   );
   const {
+    actorAreaAvoid,
     appendOutput,
     executionProfiler,
     expandPreview,
@@ -1866,6 +1900,142 @@ export function PreviewPanel() {
       shownColourColors,
     ],
   );
+  const actorAreas = useMemo(
+    () => (map?.actorAreas ? decodeActorAreas(map.actorAreas) : null),
+    [map],
+  );
+  const mapHasActorAreas = (map?.actorAreas?.totalAreas ?? 0) > 0;
+  const actorAreasShown = overlays.actorAreas && mapHasActorAreas;
+  const [hiddenActorAreaState, setHiddenActorAreaState] = useState<{
+    documentUri: string | null;
+    numbers: ReadonlySet<number>;
+  }>({ documentUri: null, numbers: noHiddenActorAreas });
+  const mapDocumentUri = map?.documentUri ?? null;
+  const hiddenActorAreas =
+    mapDocumentUri !== null && hiddenActorAreaState.documentUri === mapDocumentUri
+      ? hiddenActorAreaState.numbers
+      : noHiddenActorAreas;
+  const drawnActorAreas = useMemo(
+    () => (actorAreas ? shownActorAreas(actorAreas, hiddenActorAreas) : []),
+    [actorAreas, hiddenActorAreas],
+  );
+  const actorAreaNumbers = useMemo(
+    () => [...new Set((actorAreas ?? []).map((area) => area.number))].sort((a, b) => a - b),
+    [actorAreas],
+  );
+  const setActorAreaVisible = useCallback(
+    (target: number | 'all', visible: boolean) => {
+      if (mapDocumentUri === null) return;
+      setHiddenActorAreaState((current) => {
+        const hidden =
+          current.documentUri === mapDocumentUri ? current.numbers : noHiddenActorAreas;
+        const numbers = withActorAreaVisibility(hidden, actorAreaNumbers, target, visible);
+        return current.documentUri === mapDocumentUri && numbers === current.numbers
+          ? current
+          : { documentUri: mapDocumentUri, numbers };
+      });
+    },
+    [actorAreaNumbers, mapDocumentUri],
+  );
+  const shownActorAreaList = useMemo((): ActorAreaList | null => {
+    if (!actorAreasShown || !map?.actorAreas || !actorAreas || !legendMap || !scene) return null;
+    const byTile = new Map<string, number>();
+    const byOperation = new Map<number, number>();
+    scene.objects.forEach((object, index) => {
+      const operation = operationIndex(map.objectOperationIndicesLe, index);
+      if (operation === null) return;
+      const key = `${operation}:${Math.floor(object.x)}:${Math.floor(object.y)}`;
+      if (!byTile.has(key)) byTile.set(key, index);
+      if (!byOperation.has(operation)) byOperation.set(operation, index);
+    });
+    return actorAreaList({
+      areas: actorAreas,
+      totalAreas: map.actorAreas.totalAreas,
+      painterOf: (area): ActorAreaPainter => {
+        const index =
+          byTile.get(`${area.operationIndex}:${area.x}:${area.y}`) ??
+          byOperation.get(area.operationIndex);
+        const object = index === undefined ? undefined : scene.objects[index];
+        return object
+          ? {
+              material: presentedObjectMaterial(legendMap, object, objectVisibility),
+              objectId: object.objectId,
+            }
+          : { material: null, objectId: null };
+      },
+      operationName: (operation) => map.provenanceOperations[operation]?.displayName ?? '',
+    });
+  }, [actorAreas, actorAreasShown, legendMap, map, objectVisibility, scene]);
+  const actorAreaSourceBytes = useMemo(() => {
+    const content = map ? previewSourceContents.get(map) : undefined;
+    return content === undefined ? null : new TextEncoder().encode(content);
+  }, [map]);
+  const actorAreaSourceConstants = useMemo(() => {
+    const content = map && actorAreasShown ? previewSourceContents.get(map) : undefined;
+    return content === undefined ? null : rmsIntegerConstants(content);
+  }, [actorAreasShown, map]);
+  const markedActorAreas = useMemo(() => {
+    if (!shownActorAreaList || !map || highlightedPreviewOperationIndices.length === 0) {
+      return noMarkedActorAreas;
+    }
+    const named = new Set<number>();
+    if (actorAreaSourceBytes && actorAreaSourceConstants) {
+      for (const index of highlightedPreviewOperationIndices) {
+        const operation = map.provenanceOperations[index];
+        if (!operation || !sameSourceIdentity(operation.sourceId, map.documentUri)) continue;
+        const text = utf8Range(actorAreaSourceBytes, operation.byteStart, operation.byteEnd);
+        for (const number of actorAreaNumbersInSource(text, actorAreaSourceConstants)) {
+          named.add(number);
+        }
+      }
+    }
+    return markedActorAreaKeys(
+      shownActorAreaList.headings,
+      new Set(highlightedPreviewOperationIndices),
+      named,
+    );
+  }, [
+    actorAreaSourceBytes,
+    actorAreaSourceConstants,
+    highlightedPreviewOperationIndices,
+    map,
+    shownActorAreaList,
+  ]);
+  const actorAreaAvoidState = useSyncExternalStore(
+    actorAreaAvoid.subscribe,
+    actorAreaAvoid.getState,
+  );
+  const actorAreaAvoidShowRequests = useSyncExternalStore(
+    actorAreaAvoid.subscribe,
+    actorAreaAvoid.getShowRequests,
+  );
+  const toggleActorAreaAvoid = useCallback(
+    (target: AvoidTarget, avoid: boolean) => void actorAreaAvoid.toggle(target, avoid),
+    [actorAreaAvoid],
+  );
+  const handledActorAreaShowRequests = useRef(actorAreaAvoidShowRequests);
+  useEffect(() => {
+    if (actorAreaAvoidShowRequests === handledActorAreaShowRequests.current) return;
+    handledActorAreaShowRequests.current = actorAreaAvoidShowRequests;
+    if (map && !mapHasActorAreas) {
+      appendOutput(
+        outputNote('Preview', 'preview.no-actor-areas', {
+          id: 'workbench.preview.no-actor-areas',
+        }),
+      );
+      return;
+    }
+    if (!map && !previewExecution?.canRun) {
+      appendOutput(
+        outputNote('Preview', 'preview.actor-areas-need-map', {
+          id: 'workbench.preview.actor-areas-need-map',
+        }),
+      );
+      return;
+    }
+    setOverlays((current) => (current.actorAreas ? current : { ...current, actorAreas: true }));
+    if (!map) previewExecution?.run();
+  }, [actorAreaAvoidShowRequests, appendOutput, map, mapHasActorAreas, previewExecution]);
   const sourceHighlightTileIndices = useMemo(
     () =>
       map && scene && !generationActive
@@ -3189,6 +3359,15 @@ export function PreviewPanel() {
       ),
       surface,
     );
+    drawActorAreas(
+      mapLayer,
+      scene,
+      camera,
+      viewport,
+      actorAreasShown && !candidateCoversScene ? drawnActorAreas : [],
+      surface,
+      container,
+    );
     const heightMapRange = elevationMode === 'height-map' ? terrainCache.elevationRange : null;
     const markerSkips = gameArtMarkerSkips(terrainCache);
     mapLayerAwaitsSprites.current = !minimapObjectsShown && markerSkips.awaitingPresentation;
@@ -3961,6 +4140,8 @@ export function PreviewPanel() {
       window.removeEventListener('pointercancel', cancelNativePointer, true);
     };
   }, [
+    actorAreasShown,
+    drawnActorAreas,
     sceneCamera,
     candidateCoversScene,
     commitCameraTransition,
@@ -4772,19 +4953,25 @@ export function PreviewPanel() {
     viewScene,
     viewport,
   ]);
-  const informationPresent = Boolean(legendLayers || readoutSelection || hoveredCoordinate);
+  const actorAreasTabActive = shownActorAreaList !== null;
+  const legendTabsOffered =
+    mapHasActorAreas && !candidateShown && (selection !== null || actorAreasTabActive);
+  const legendSelectionTabOffered = selection !== null;
+  const legendListed = legendLayers !== null || actorAreasTabActive;
+  const informationPresent = Boolean(legendListed || readoutSelection || hoveredCoordinate);
   const informationWasMounted = useRef(false);
   const legendWasMounted = useRef(false);
   const selectionLabelWasMounted = useRef(false);
   const information = usePresence(informationPresent, {
     reversible:
-      (!legendWasMounted.current || legendLayers !== null) &&
+      (!legendWasMounted.current || legendListed) &&
       (!selectionLabelWasMounted.current || readoutSelection !== null),
   });
   const legendPresence = usePresence(
-    legendLayers !== null || (information.closing && legendWasMounted.current),
+    legendListed || (information.closing && legendWasMounted.current),
   );
   const holdLegend = legendPresence.closing || information.closing;
+  const actorAreasTabButton = usePresence(mapHasActorAreas && !candidateShown && !legendListed);
   const cursorLabelWasMounted = useRef(false);
   const selectionLabel = usePresence(
     readoutSelection !== null || (information.closing && selectionLabelWasMounted.current),
@@ -4802,7 +4989,10 @@ export function PreviewPanel() {
   );
   const shownLegendLayers = useHeld(legendLayers, holdLegend);
   const shownLegendContent = useHeld(legendContent ?? 'selection', holdLegend);
-  legendListsCode.current = shownLegendContent === 'source-highlight';
+  const shownActorAreaTab = useHeld(shownActorAreaList, holdLegend);
+  const shownLegendTabs = useHeld(legendTabsOffered, holdLegend);
+  const shownLegendSelectionTab = useHeld(legendSelectionTabOffered, holdLegend);
+  legendListsCode.current = shownLegendContent === 'source-highlight' && !shownActorAreaTab;
   sourceHighlightTiles.current = shownCodeHighlightTiles(
     sourceHighlightTileIndices,
     legendHoverTileIndices.current,
@@ -4821,8 +5011,18 @@ export function PreviewPanel() {
       viewport,
       shown,
     );
-  }, [viewScene, sourceHighlightTileIndices, shownLegendContent, viewport]);
-  const legendShown = legendPresence.mounted && shownLegendLayers !== null;
+  }, [viewScene, sourceHighlightTileIndices, shownActorAreaTab, shownLegendContent, viewport]);
+  const legendShown =
+    legendPresence.mounted && (shownActorAreaTab !== null || shownLegendLayers !== null);
+  const actorAreaLayers = useMemo(
+    () =>
+      shownActorAreaTab
+        ? shownActorAreaTab.headings.flatMap((heading) =>
+            heading.rows.flatMap((row) => (row.layer ? [row.layer] : [])),
+          )
+        : null,
+    [shownActorAreaTab],
+  );
   const layerArtCivilizationKey = gameArtCivilizationKey(map?.playerCivilizationIds);
   const layerArtCivilizationFor = useMemo(
     () => gameArtCivilizationResolver(layerArtCivilizationKey.split(',').map(Number)),
@@ -4844,17 +5044,17 @@ export function PreviewPanel() {
       minimapObjectsShown,
     ],
   );
-  const layerArtListed = shownLegendContent !== 'provisional';
+  const layerArtListed = shownActorAreaTab !== null || shownLegendContent !== 'provisional';
   const layerArt = usePreviewLayerArt({
     enabled: gameArtExpected && !candidateCoversScene && layerArtListed,
     shown: cliffLook === 'game-textures' && layerArtListed,
-    layers: legendShown ? shownLegendLayers : null,
+    layers: legendShown ? (actorAreaLayers ?? shownLegendLayers) : null,
     context: layerArtContext,
     shared: gameArtStore,
   });
   const legendEntersAlone = informationWasMounted.current;
   const listSurface = listSurfaceMode({
-    listsCode: legendShown && shownLegendContent === 'source-highlight',
+    listsCode: legendShown && shownLegendContent === 'source-highlight' && !shownActorAreaTab,
     leaving: legendPresence.closing || information.closing,
     layout: viewport.behindEditor ? 'behind-editor' : 'side-by-side',
   });
@@ -4872,7 +5072,7 @@ export function PreviewPanel() {
     [listSurfaceGeometryRef, listSurfacePresence.ref],
   );
   const [legendFilter, setLegendFilter] = useState('');
-  const legendWidths = usePreviewLegendWidth(presentedMap);
+  const legendWidths = usePreviewLegendWidth(presentedMap, mapHasActorAreas);
   const legendWidth = legendWidths?.panel ?? null;
   const informationWidth = legendWidths?.information ?? null;
   const readoutStacked =
@@ -4904,9 +5104,17 @@ export function PreviewPanel() {
     },
     [map, selectPreviewOperation],
   );
-  const hoverSelectionLayer = useCallback(
-    (layer: AggregatedSelectionLayer | null) => {
-      const indices = layer ? aggregatedLayerTileIndices(layer) : [];
+  const activateActorAreaRow = useCallback(
+    (row: ActorAreaListRow) => {
+      if (!map || candidateActiveRef.current || !map.provenanceOperations[row.operationIndex]) {
+        return;
+      }
+      selectPreviewOperation(row.operationIndex);
+    },
+    [map, selectPreviewOperation],
+  );
+  const hoverLegendTiles = useCallback(
+    (indices: readonly number[]) => {
       legendHoverTileIndices.current = indices;
       const shownSource = shownCodeHighlightTiles(
         codeHighlightTiles.current,
@@ -4954,6 +5162,18 @@ export function PreviewPanel() {
       }
     },
     [viewScene, viewport],
+  );
+  const hoverSelectionLayer = useCallback(
+    (layer: AggregatedSelectionLayer | null) =>
+      hoverLegendTiles(layer ? aggregatedLayerTileIndices(layer) : []),
+    [hoverLegendTiles],
+  );
+  const hoverActorAreaRow = useCallback(
+    (row: ActorAreaListRow | null) =>
+      hoverLegendTiles(
+        row && viewScene ? actorAreaRowTiles(row, viewScene.width, viewScene.height) : [],
+      ),
+    [hoverLegendTiles, viewScene],
   );
   const announcedLayers =
     legendContent === 'selection' || legendContent === 'provisional' ? legendLayers : null;
@@ -5360,15 +5580,43 @@ export function PreviewPanel() {
                     ) : null}
                   </div>
                 ) : null}
-                {legendShown && shownLegendLayers ? (
+                {legendShown ? (
                   <SelectionLayerLegend
-                    busy={shownLegendContent === 'selection' && selectionLayersPending}
+                    actorAreas={
+                      shownActorAreaTab
+                        ? {
+                            avoid: actorAreaAvoidState,
+                            hidden: hiddenActorAreas,
+                            list: shownActorAreaTab,
+                            marked: markedActorAreas,
+                            onActivate: activateActorAreaRow,
+                            onHover: hoverActorAreaRow,
+                            onToggleAvoid: toggleActorAreaAvoid,
+                            onToggleVisible: setActorAreaVisible,
+                          }
+                        : null
+                    }
+                    busy={
+                      !shownActorAreaTab &&
+                      shownLegendContent === 'selection' &&
+                      selectionLayersPending
+                    }
                     closing={legendPresence.closing}
-                    content={shownLegendContent}
+                    content={shownActorAreaTab ? 'actor-areas' : shownLegendContent}
                     entersAlone={legendEntersAlone}
                     filter={legendFilter}
                     layerArt={layerArt}
-                    layers={shownLegendLayers}
+                    layers={shownLegendLayers ?? noLegendLayers}
+                    onSelectTab={(tab) =>
+                      setOverlays((current) => ({
+                        ...current,
+                        actorAreas: tab === 'actor-areas',
+                      }))
+                    }
+                    selectionTab={shownLegendSelectionTab}
+                    tabs={
+                      shownLegendTabs ? (shownActorAreaTab ? 'actor-areas' : 'selection') : null
+                    }
                     maxHeight={previewLegendMaxHeight(viewport.height, {
                       narrow: narrowPreview,
                       readoutStacked,
@@ -5386,6 +5634,25 @@ export function PreviewPanel() {
                   />
                 ) : null}
               </div>
+            ) : null}
+            {actorAreasTabButton.mounted ? (
+              <button
+                aria-label={t('preview-panel.actor-areas.open-list')}
+                className="preview-actor-areas-tab-button motion-surface motion-edge"
+                data-motion-from="left"
+                data-readout-stacked={readoutStacked || undefined}
+                data-testid="preview-actor-areas-tab-button"
+                onClick={() =>
+                  setOverlays((current) =>
+                    current.actorAreas ? current : { ...current, actorAreas: true },
+                  )
+                }
+                ref={actorAreasTabButton.ref}
+                type="button"
+                {...presenceProps(actorAreasTabButton.closing)}
+              >
+                {t('preview-panel.legend.tab.actor-areas')}
+              </button>
             ) : null}
             {listSurfacePresence.mounted ? (
               <div
@@ -5508,6 +5775,7 @@ export function PreviewPanel() {
 }
 
 function SelectionLayerLegend({
+  actorAreas,
   busy,
   closing,
   content,
@@ -5520,14 +5788,27 @@ function SelectionLayerLegend({
   onActivate,
   onFilterChange: setFilter,
   onHover,
+  onSelectTab,
+  selectionTab,
   onToggleHelpers,
   resolvedTheme,
   showHelpers,
   surfaceRef,
+  tabs,
 }: {
+  actorAreas: {
+    avoid: ActorAreaAvoidAnswer | null;
+    hidden: ReadonlySet<number>;
+    list: ActorAreaList;
+    marked: ReadonlySet<string>;
+    onActivate(row: ActorAreaListRow): void;
+    onHover(row: ActorAreaListRow | null): void;
+    onToggleAvoid(target: AvoidTarget, avoid: boolean): void;
+    onToggleVisible(target: number | 'all', visible: boolean): void;
+  } | null;
   busy: boolean;
   closing: boolean;
-  content: 'selection' | 'source-highlight' | 'provisional';
+  content: 'selection' | 'source-highlight' | 'provisional' | 'actor-areas';
   readOnly?: boolean;
   entersAlone: boolean;
   filter: string;
@@ -5537,10 +5818,13 @@ function SelectionLayerLegend({
   onActivate(layer: AggregatedSelectionLayer): void;
   onFilterChange(filter: string): void;
   onHover(layer: AggregatedSelectionLayer | null): void;
+  onSelectTab(tab: 'selection' | 'actor-areas'): void;
+  selectionTab: boolean;
   onToggleHelpers(): void;
   resolvedTheme: 'light' | 'dark';
   showHelpers: boolean;
   surfaceRef(element: HTMLElement | null): void;
+  tabs: 'selection' | 'actor-areas' | null;
 }) {
   const { t } = useI18n();
   const { helperCount, helperLayers, mainLayers } = useMemo(
@@ -5561,13 +5845,42 @@ function SelectionLayerLegend({
         : allListedLayers,
     [allListedLayers, filter, labels],
   );
+  const actorAreaListValue = actorAreas?.list ?? null;
+  const unlistedActorAreas = actorAreaListValue
+    ? actorAreaListValue.totalAreas - actorAreaListValue.listedAreas
+    : 0;
+  const avoid = actorAreas?.avoid ?? null;
+  const avoidedNumbers = useMemo(() => (avoid ? [...avoid.avoided.keys()] : []), [avoid]);
+  const actorRows = useMemo(
+    () =>
+      actorAreaListValue
+        ? actorAreaListRows(
+            filterActorAreaList(
+              withAreasNotOnMap(actorAreaListValue.headings, avoidedNumbers),
+              filter,
+            ),
+          )
+        : null,
+    [actorAreaListValue, avoidedNumbers, filter],
+  );
+  const avoidsAll = (avoid?.all.length ?? 0) > 0;
+  const ticksShown = avoid !== null;
+  const paintedNumbers = useMemo(
+    () => actorAreaListValue?.headings.map((heading) => heading.number) ?? [],
+    [actorAreaListValue],
+  );
+  const allHidden = everyActorAreaHidden(actorAreas?.hidden ?? noHiddenActorAreas, paintedNumbers);
+  const toggleAvoid = actorAreas?.onToggleAvoid;
+  const listedRows: readonly { readonly key: string }[] = actorRows ?? listedLayers;
   const mountedRows = useRowsMountedInFrames(
-    listedLayers,
+    listedRows,
     Math.ceil(maxHeight / selectionListRowHeight) + 1,
     selectionListRowsPerFrame,
   );
   const mountedLayers =
     mountedRows < listedLayers.length ? listedLayers.slice(0, mountedRows) : listedLayers;
+  const mountedActorRows =
+    actorRows && mountedRows < actorRows.length ? actorRows.slice(0, mountedRows) : actorRows;
   const [pointerLayerKey, setPointerLayerKey] = useState<string | null>(null);
   const [focusedLayerKey, setFocusedLayerKey] = useState<string | null>(null);
   const [listedContent, setListedContent] = useState(content);
@@ -5578,12 +5891,22 @@ function SelectionLayerLegend({
   }
   const highlightedLayerKey = closing ? null : legendHighlightKey(pointerLayerKey, focusedLayerKey);
   const highlightedLayer =
-    highlightedLayerKey === null
+    actorRows || highlightedLayerKey === null
       ? null
       : (listedLayers.find((layer) => layer.key === highlightedLayerKey) ?? null);
+  const highlightedActorRow =
+    !actorRows || highlightedLayerKey === null
+      ? null
+      : (actorRows.find((row) => row.key === highlightedLayerKey) ?? null);
+  const listsActorAreas = actorRows !== null;
+  const hoverActorRow = actorAreas?.onHover;
   useEffect(() => {
+    if (listsActorAreas) return;
     onHover(highlightedLayer);
-  }, [highlightedLayer, onHover]);
+  }, [highlightedLayer, listsActorAreas, onHover]);
+  useEffect(() => {
+    hoverActorRow?.(highlightedActorRow);
+  }, [highlightedActorRow, hoverActorRow]);
   const rows = useRef<HTMLDivElement>(null);
   const scrollShell = useRef<HTMLDivElement>(null);
   const ghosts = useRef<HTMLDivElement>(null);
@@ -5612,8 +5935,11 @@ function SelectionLayerLegend({
     );
   }, []);
   const contentIdentity = useMemo(
-    () => `${showHelpers}|${listedLayers.map((layer) => `${layer.key}:${layer.count}`).join('|')}`,
-    [listedLayers, showHelpers],
+    () =>
+      actorRows
+        ? `actor-areas|${ticksShown ? 'avoid|' : ''}${actorRows.map((row) => `${row.key}:${row.count}`).join('|')}`
+        : `${showHelpers}|${listedLayers.map((layer) => `${layer.key}:${layer.count}`).join('|')}`,
+    [actorRows, listedLayers, showHelpers, ticksShown],
   );
   const motionContent = useRef(content);
   useLayoutEffect(() => {
@@ -5656,8 +5982,10 @@ function SelectionLayerLegend({
   useEffect(() => () => onHover(null), [onHover]);
   return (
     <div
-      aria-busy={busy || mountedRows < listedLayers.length || undefined}
-      aria-label={t('preview-panel.legend.label')}
+      aria-busy={busy || mountedRows < listedRows.length || undefined}
+      aria-label={
+        actorRows ? t('preview-panel.actor-areas.label') : t('preview-panel.legend.label')
+      }
       className="preview-map-legend motion-surface motion-edge"
       data-legend-content={content}
       onKeyDown={(event) => {
@@ -5686,10 +6014,44 @@ function SelectionLayerLegend({
       style={{ maxHeight }}
       {...presenceProps(closing)}
     >
+      {tabs ? (
+        <Tabs
+          className="preview-legend-tabs"
+          onValueChange={(value) =>
+            onSelectTab(value === 'actor-areas' ? 'actor-areas' : 'selection')
+          }
+          value={tabs}
+        >
+          <TabsList
+            className="preview-legend-tab-list"
+            data-single={selectionTab ? undefined : 'true'}
+            variant="line"
+          >
+            {selectionTab ? (
+              <TabsTrigger data-testid="preview-legend-tab-selection" value="selection">
+                {t('preview-panel.legend.tab.selection')}
+              </TabsTrigger>
+            ) : null}
+            <TabsTrigger
+              data-testid="preview-legend-tab-actor-areas"
+              onClick={() => {
+                if (tabs === 'actor-areas') onSelectTab('selection');
+              }}
+              value="actor-areas"
+            >
+              {t('preview-panel.legend.tab.actor-areas')}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      ) : null}
       <SearchField
         className="preview-legend-filter"
         clearLabel={t('preview-panel.legend.filter.clear')}
-        label={t('preview-panel.legend.filter.label')}
+        label={
+          actorRows
+            ? t('preview-panel.actor-areas.filter.label')
+            : t('preview-panel.legend.filter.label')
+        }
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
             const canvas = event.currentTarget
@@ -5713,7 +6075,9 @@ function SelectionLayerLegend({
       />
       <div className="preview-legend-scroll-shell" ref={scrollShell}>
         <div
-          aria-label={t('preview-panel.legend.rows')}
+          aria-label={
+            actorRows ? t('preview-panel.actor-areas.rows') : t('preview-panel.legend.rows')
+          }
           className="preview-legend-rows"
           role="group"
           data-fade-bottom={fades.bottom}
@@ -5723,25 +6087,81 @@ function SelectionLayerLegend({
           ref={rows}
           tabIndex={0}
         >
-          {mountedLayers.map((layer) => (
-            <SelectionLayerRow
-              art={layerArt?.get(layer.key)}
-              key={layer.key}
-              label={labels.get(layer.key)!}
-              layer={layer}
-              onActivate={onActivate}
-              readOnly={readOnly}
-              setFocusedLayerKey={setFocusedLayerKey}
-              setPointerLayerKey={setPointerLayerKey}
-            />
-          ))}
+          {actorRows && actorAreas ? (
+            <div
+              className="preview-layer-row preview-actor-area-tick-row"
+              data-hidden={allHidden ? 'true' : undefined}
+              data-kind="actor-area-all"
+              data-layer-key="actor-area:all"
+            >
+              {avoid && toggleAvoid ? (
+                <AvoidTick
+                  checked={avoidsAll}
+                  color={null}
+                  disabled={false}
+                  label={t('preview-panel.actor-areas.avoid-all-tick')}
+                  onToggle={() => toggleAvoid('all', !avoidsAll)}
+                />
+              ) : (
+                <span aria-hidden="true" />
+              )}
+              <span className="preview-actor-area-tick-label">
+                {t('preview-panel.actor-areas.avoid-all')}
+              </span>
+              <VisibilityEye
+                label={
+                  allHidden
+                    ? t('preview-panel.actor-areas.show-all')
+                    : t('preview-panel.actor-areas.hide-all')
+                }
+                onToggle={() => actorAreas.onToggleVisible('all', allHidden)}
+                visible={!allHidden}
+              />
+            </div>
+          ) : null}
+          {mountedActorRows && actorAreas
+            ? mountedActorRows.map((row) => (
+                <ActorAreaRow
+                  art={
+                    row.kind === 'painter' && row.layer ? layerArt?.get(row.layer.key) : undefined
+                  }
+                  avoided={avoid?.avoided.has(row.number) ?? false}
+                  avoidsAll={avoidsAll}
+                  hidden={actorAreas.hidden.has(row.number)}
+                  key={row.key}
+                  marked={actorAreas.marked.has(row.key)}
+                  onActivate={actorAreas.onActivate}
+                  onToggleAvoid={row.kind === 'heading' && avoid ? toggleAvoid : undefined}
+                  onToggleVisible={actorAreas.onToggleVisible}
+                  row={row}
+                  setFocusedLayerKey={setFocusedLayerKey}
+                  setPointerLayerKey={setPointerLayerKey}
+                />
+              ))
+            : mountedLayers.map((layer) => (
+                <SelectionLayerRow
+                  art={layerArt?.get(layer.key)}
+                  key={layer.key}
+                  label={labels.get(layer.key)!}
+                  layer={layer}
+                  onActivate={onActivate}
+                  readOnly={readOnly}
+                  setFocusedLayerKey={setFocusedLayerKey}
+                  setPointerLayerKey={setPointerLayerKey}
+                />
+              ))}
         </div>
         <div aria-hidden="true" className="preview-legend-ghosts" inert ref={ghosts} />
       </div>
-      {filter.trim() && listedLayers.length === 0 ? (
+      {filter.trim() && listedRows.length === 0 ? (
         <p className="preview-legend-empty">{t('preview-panel.legend.filter.empty')}</p>
       ) : null}
-      {helperCount > 0 ? (
+      {unlistedActorAreas ? (
+        <p className="preview-legend-empty" data-testid="preview-actor-areas-unlisted">
+          {t('preview-panel.actor-areas.unlisted', { count: unlistedActorAreas })}
+        </p>
+      ) : null}
+      {!actorRows && helperCount > 0 ? (
         <div className="preview-legend-helper-summary" data-testid="preview-legend-helper-summary">
           <Button
             aria-pressed={showHelpers}
@@ -5828,6 +6248,261 @@ const SelectionLayerRow = memo(function SelectionLayerRow({
     </Tooltip>
   );
 });
+
+const ActorAreaRow = memo(function ActorAreaRow({
+  art,
+  avoided,
+  avoidsAll,
+  hidden,
+  marked,
+  onActivate,
+  onToggleAvoid,
+  onToggleVisible,
+  row,
+  setFocusedLayerKey,
+  setPointerLayerKey,
+}: {
+  art: string | undefined;
+  avoided: boolean;
+  avoidsAll: boolean;
+  hidden: boolean;
+  marked: boolean;
+  onActivate(row: ActorAreaListRow): void;
+  onToggleAvoid: ((target: AvoidTarget, avoid: boolean) => void) | undefined;
+  onToggleVisible(target: number, visible: boolean): void;
+  row: ActorAreaListRow;
+  setFocusedLayerKey: Dispatch<SetStateAction<string | null>>;
+  setPointerLayerKey: Dispatch<SetStateAction<string | null>>;
+}) {
+  const { t } = useI18n();
+  const heading = row.kind === 'heading';
+  const notOnMap = row.kind === 'heading' && row.notOnMap === true;
+  const pointer = {
+    onPointerEnter: () => setPointerLayerKey(row.key),
+    onPointerLeave: () => setPointerLayerKey((current) => (current === row.key ? null : current)),
+  };
+  const tooltip = (
+    <TooltipContent className="preview-layer-tooltip" side="right">
+      <ActorAreaTooltip row={row} />
+    </TooltipContent>
+  );
+  const label = <LayerName label={row.label} />;
+  const count = notOnMap ? null : <span className="preview-layer-count">{row.count}</span>;
+  if (heading) {
+    return (
+      <div
+        className="preview-layer-row preview-actor-area-tick-row"
+        data-actor-area={row.number}
+        data-hidden={hidden ? 'true' : undefined}
+        data-kind="actor-area"
+        data-layer-key={row.key}
+        data-marked={marked ? 'true' : undefined}
+        data-not-on-map={notOnMap ? 'true' : undefined}
+        {...pointer}
+      >
+        {onToggleAvoid ? (
+          <AvoidTick
+            checked={avoided}
+            color={row.color}
+            disabled={avoidsAll}
+            label={t('preview-panel.actor-areas.avoid', { number: String(row.number) })}
+            onToggle={() => onToggleAvoid(row.number, !avoided)}
+          />
+        ) : (
+          <ActorAreaSwatch color={row.color} />
+        )}
+        <Tooltip disableHoverablePopup>
+          <TooltipTrigger
+            delay={0}
+            render={
+              notOnMap ? (
+                <span className="preview-actor-area-target" data-static="true" />
+              ) : (
+                <button
+                  aria-label={t('preview-panel.actor-areas.row.open-source', {
+                    name: row.label.description,
+                    count: row.count,
+                  })}
+                  className="preview-actor-area-target"
+                  onBlur={() =>
+                    setFocusedLayerKey((current) => (current === row.key ? null : current))
+                  }
+                  onClick={() => onActivate(row)}
+                  onFocus={() => setFocusedLayerKey(row.key)}
+                  type="button"
+                />
+              )
+            }
+          >
+            {label}
+          </TooltipTrigger>
+          {tooltip}
+        </Tooltip>
+        {notOnMap ? null : (
+          <VisibilityEye
+            label={
+              hidden
+                ? t('preview-panel.actor-areas.show', { number: String(row.number) })
+                : t('preview-panel.actor-areas.hide', { number: String(row.number) })
+            }
+            onToggle={() => onToggleVisible(row.number, hidden)}
+            visible={!hidden}
+          />
+        )}
+        {notOnMap ? null : (
+          <span className="preview-layer-count" onClick={() => onActivate(row)}>
+            {row.count}
+          </span>
+        )}
+      </div>
+    );
+  }
+  return (
+    <Tooltip disableHoverablePopup>
+      <TooltipTrigger
+        delay={0}
+        render={
+          <button
+            aria-label={t('preview-panel.actor-areas.row.open-source', {
+              name: row.label.description,
+              count: row.count,
+            })}
+            className="preview-layer-row"
+            data-actor-area={row.number}
+            data-hidden={hidden ? 'true' : undefined}
+            data-kind={heading ? 'actor-area' : 'actor-area-painter'}
+            data-layer-key={row.key}
+            data-marked={marked ? 'true' : undefined}
+            onBlur={() => setFocusedLayerKey((current) => (current === row.key ? null : current))}
+            onClick={() => onActivate(row)}
+            onFocus={() => setFocusedLayerKey(row.key)}
+            type="button"
+            {...pointer}
+          />
+        }
+      >
+        {row.kind === 'painter' && row.layer ? (
+          <LayerIcon art={art} material={row.layer.material} />
+        ) : (
+          <ActorAreaSwatch color={actorAreaColor(row.number)} />
+        )}
+        {label}
+        {count}
+      </TooltipTrigger>
+      {tooltip}
+    </Tooltip>
+  );
+});
+
+function VisibilityEye({
+  label,
+  onToggle,
+  visible,
+}: {
+  label: string;
+  onToggle(): void;
+  visible: boolean;
+}) {
+  const Icon = visible ? Eye : EyeOff;
+  return (
+    <button
+      aria-label={label}
+      className="preview-actor-area-eye"
+      data-visible={visible ? 'true' : 'false'}
+      onClick={(event) => {
+        event.stopPropagation();
+        onToggle();
+      }}
+      type="button"
+    >
+      <Icon aria-hidden="true" />
+    </button>
+  );
+}
+
+function AvoidTick({
+  checked,
+  color,
+  disabled,
+  label,
+  onToggle,
+}: {
+  checked: boolean;
+  color: number | null;
+  disabled: boolean;
+  label: string;
+  onToggle(): void;
+}) {
+  const style =
+    color === null
+      ? undefined
+      : ({
+          '--preview-layer-color': `#${color.toString(16).padStart(6, '0')}`,
+        } as React.CSSProperties);
+  return (
+    <button
+      aria-disabled={disabled ? 'true' : undefined}
+      aria-label={label}
+      aria-pressed={checked}
+      className="preview-layer-icon preview-actor-area-tick"
+      data-checked={checked ? 'true' : undefined}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (!disabled) onToggle();
+      }}
+      style={style}
+      type="button"
+    >
+      {checked ? <Check aria-hidden="true" className="preview-actor-area-tick-check" /> : null}
+    </button>
+  );
+}
+
+function ActorAreaSwatch({ color }: { color: number }) {
+  const hex = `#${color.toString(16).padStart(6, '0')}`;
+  return (
+    <span
+      aria-hidden="true"
+      className="preview-layer-icon preview-actor-area-swatch"
+      data-color={hex}
+      style={{ '--preview-layer-color': hex } as React.CSSProperties}
+    />
+  );
+}
+
+function ActorAreaTooltip({ row }: { row: ActorAreaListRow }) {
+  const { t } = useI18n();
+  const lines = useMemo(() => {
+    const painters = row.kind === 'heading' ? row.rows : [row];
+    const slots = [...new Set(painters.flatMap((painter) => painter.playerSlots))].sort(
+      (left, right) => left - right,
+    );
+    const neutral = painters.some((painter) => painter.neutral);
+    const details = [...row.label.details];
+    if (row.kind === 'painter') {
+      details.push(t('preview-panel.actor-areas.paints', { number: String(row.number) }));
+      details.push(actorAreaRadiusText(row.radii));
+    }
+    if (row.kind === 'painter' || !row.notOnMap) {
+      details.push(t('preview-panel.actor-areas.squares', { count: row.count }));
+    }
+    if (slots.length > 0) {
+      details.push(t('preview-panel.actor-areas.players', { players: slots.join(', ') }));
+    }
+    if (neutral) details.push(t('preview-panel.actor-areas.no-player'));
+    return details;
+  }, [row, t]);
+  return (
+    <div className="preview-layer-tooltip-body" data-testid="preview-actor-area-tooltip">
+      <span className="preview-layer-tooltip-name">{row.label.fullName}</span>
+      {lines.map((line) => (
+        <span className="preview-layer-tooltip-detail" key={line}>
+          {line}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 function resolveAggregatedLayerActivationForAvailability(layer: AggregatedSelectionLayer): boolean {
   return layer.instances.some((instance) => instance.operationIndex !== null);
@@ -6071,6 +6746,100 @@ function previewFrameBounds(pixi: Application): string {
   return [bounds.left, bounds.top, bounds.right, bounds.bottom]
     .map((value) => (value / resolution).toFixed(1))
     .join(',');
+}
+
+const actorAreaStroke = { line: 1.5, casing: 3, casingAlpha: 0.45 } as const;
+
+function drawActorAreas(
+  stage: Application['stage'],
+  scene: TopDownScene,
+  camera: PreviewCamera,
+  viewport: PreviewViewport,
+  areas: readonly { number: number; x: number; y: number; radius: number }[],
+  surface: ElevationSurface | null,
+  container: HTMLElement,
+): void {
+  let drawn = 0;
+  const shapes = new Map<number, { points: number[]; closed: boolean }[]>();
+  const basis = areas.length > 0 ? mapScreenBasis(scene, camera, viewport) : null;
+  const raised =
+    surface && surface.width === scene.width && surface.height === scene.height ? surface : null;
+  for (const area of areas) {
+    const bounds = actorAreaTileBounds(area, scene.width, scene.height);
+    if (!bounds || !basis) continue;
+    const edges = {
+      minimumX: bounds.minimumX,
+      minimumY: bounds.minimumY,
+      maximumX: bounds.maximumX + 1,
+      maximumY: bounds.maximumY + 1,
+    };
+    const color = actorAreaColor(area.number);
+    let list = shapes.get(color);
+    if (!list) {
+      list = [];
+      shapes.set(color, list);
+    }
+    if (raised) {
+      for (const run of raisedRoundedRectangleOutline(raised, edges, 0, 0)) {
+        const points: number[] = [];
+        for (let point = 0; point < run.length; point += 3) {
+          const screen = raisedMapToScreen(
+            { x: run[point]!, y: run[point + 1]! },
+            run[point + 2]!,
+            scene.width,
+            scene.height,
+            camera,
+            viewport,
+          );
+          points.push(screen.x, screen.y);
+        }
+        list.push({ points, closed: !raised.hasSteps });
+      }
+    } else {
+      list.push({
+        points: projectMapPoints(
+          roundedRectanglePolygon(
+            edges.minimumX,
+            edges.minimumY,
+            edges.maximumX,
+            edges.maximumY,
+            allCorners,
+            0,
+            0,
+          ),
+          basis,
+        ),
+        closed: true,
+      });
+    }
+    drawn += 1;
+  }
+  if (drawn > 0) {
+    const graphics = new Graphics();
+    const trace = (shape: { points: number[]; closed: boolean }) => {
+      if (shape.closed) {
+        graphics.poly(shape.points, true);
+        return;
+      }
+      graphics.moveTo(shape.points[0]!, shape.points[1]!);
+      for (let point = 2; point < shape.points.length; point += 2) {
+        graphics.lineTo(shape.points[point]!, shape.points[point + 1]!);
+      }
+    };
+    for (const list of shapes.values()) list.forEach(trace);
+    graphics.stroke({
+      color: 0x000000,
+      width: actorAreaStroke.casing,
+      alpha: actorAreaStroke.casingAlpha,
+      join: 'miter',
+    });
+    for (const [color, list] of shapes) {
+      list.forEach(trace);
+      graphics.stroke({ color, width: actorAreaStroke.line, alpha: 1, join: 'miter' });
+    }
+    stage.addChild(graphics);
+  }
+  container.dataset.actorAreasDrawn = String(drawn);
 }
 
 interface CliffStyle {

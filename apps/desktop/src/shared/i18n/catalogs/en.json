@@ -436,6 +436,13 @@
       "maxLength": 40,
       "meaning": "Check item, on by default: show the slim row below the code that names where the cursor is (its section and block, or its function) and lists the other sections, blocks, or functions to jump to."
     },
+    "app-menu.view.todos": {
+      "message": "Show Todos",
+      "screen": "application-menu/view",
+      "control": "menu-item",
+      "maxLength": 40,
+      "meaning": "Check item, on by default: show the column beside the code that lists the script's TODO: comments, and the Add Todo entry of the editor's right-click menu. A todo here is a note of work left to do."
+    },
     "app-menu.view.inlay-hints": {
       "message": "Show Inlay Hints",
       "screen": "application-menu/view",
@@ -9868,6 +9875,34 @@
       "maxLength": 48,
       "meaning": "Name of the RMS lint rule RMS4013 in View → Lint Rules (shown as “name (RMS4013)”; its check mark turns the rule on or off for the open workspace). The rule marks a built-in name of an object or another kind of thing written where a command reads a terrain, such as an object name after create_terrain."
     },
+    "lint-rule.RMS4014.title": {
+      "message": "Actor area not painted",
+      "screen": "application-menu/view/lint-rules",
+      "control": "menu-item",
+      "maxLength": 48,
+      "meaning": "Name of the RMS lint rule RMS4014 in View → Lint Rules (shown as “name (RMS4014)”; its check mark turns the rule on or off for the open workspace). The rule marks an avoid_actor_area or actor_area_to_place_in number that nothing in the script or its include files paints (an actor area is a numbered set of squares that objects keep off or are placed inside)."
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "Actor area below 1",
+      "screen": "application-menu/view/lint-rules",
+      "control": "menu-item",
+      "maxLength": 48,
+      "meaning": "Name of the RMS lint rule RMS4015 in View → Lint Rules (shown as “name (RMS4015)”; its check mark turns the rule on or off for the open workspace). The rule marks an actor_area number of 0 or below in a create_object block, which the game never paints (an actor area is a numbered set of squares that objects keep off or are placed inside)."
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "Actor area painted later",
+      "screen": "application-menu/view/lint-rules",
+      "control": "menu-item",
+      "maxLength": 48,
+      "meaning": "Name of the RMS lint rule RMS4016 in View → Lint Rules (shown as “name (RMS4016)”; its check mark turns the rule on or off for the open workspace). The rule marks an avoid_actor_area or actor_area_to_place_in number that only a later object block (or the same block) paints, so it does not exist yet when the objects are placed."
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "Actor area radius ignored",
+      "screen": "application-menu/view/lint-rules",
+      "control": "menu-item",
+      "maxLength": 48,
+      "meaning": "Name of the RMS lint rule RMS4017 in View → Lint Rules (shown as “name (RMS4017)”; its check mark turns the rule on or off for the open workspace). The rule marks an actor_area_radius that has no effect because the same actor area number was first painted with another radius."
+    },
     "map-icon.generate": {
       "message": "Generate map icon",
       "screen": "deploy-panel/map-icon",
@@ -10592,6 +10627,18 @@
       "screen": "output",
       "control": "message-headline",
       "meaning": "Output note after View > Show Live Generation Stages was turned off while a map was generating: the running generation keeps its setting, the next run shows only the finished map."
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "This map has no actor areas",
+      "screen": "output",
+      "control": "message-headline",
+      "meaning": "Output note after the editor's context menu item Avoid Actor Areas… when the generated map has no actor areas to tick (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside)."
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "Run the map to see its actor areas",
+      "screen": "output",
+      "control": "message-headline",
+      "meaning": "Output note after the editor's context menu item Avoid Actor Areas… when there is no generated map and the preview cannot run the script now: the map must be generated before its actor areas can be ticked (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside)."
     },
     "workbench.bottom-panel.label": {
       "message": "Problems and output panel",
@@ -12042,11 +12089,11 @@
       "meaning": "Accessible name and tooltip of the workspace layout button above the editor while the live map preview sits beside the code editor. A click switches to code-editor.preview.layout.behind-editor."
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "Preview behind editor",
+      "message": "Layered",
       "screen": "editor/toolbar",
       "control": "accessible-name",
       "maxLength": 32,
-      "meaning": "Accessible name and tooltip of the workspace layout button above the editor while the live map preview fills the whole workspace behind a see-through code editor. A click switches to code-editor.preview.layout.editor-only. \"Preview\" is the panel's name."
+      "meaning": "Accessible name and tooltip of the workspace layout button above the editor while the live map preview fills the whole workspace behind a see-through code editor. A click switches to code-editor.preview.layout.editor-only. It names the layout: the code editor lies as a layer over the map."
     },
     "code-editor.preview.layout.editor-only": {
       "message": "Editor only",
@@ -12228,6 +12275,158 @@
       "control": "menu-item",
       "maxLength": 32,
       "meaning": "Item of the editor's context menu in an RMS script that can be edited: saves the selection (or, without one, code typed in the dialog) as one of the user's own snippets. Same words as app-menu.edit.save-snippet."
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "Assign Actor Area",
+      "screen": "editor/context-menu",
+      "control": "menu-item",
+      "maxLength": 32,
+      "meaning": "Item of the editor's context menu in an RMS script, shown inside a create_object block that has no actor_area line: adds the line actor_area with the lowest number that the script and its include files do not use yet. An actor area is a numbered set of squares around the placed objects that other objects can keep off or be placed inside."
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "Avoid Actor Areas…",
+      "screen": "editor/context-menu",
+      "control": "menu-item",
+      "maxLength": 32,
+      "meaning": "Item of the editor's context menu in an RMS script, shown inside a create_object block: shows the map's actor areas beside the preview with a tick box for each, so ticking an area adds an avoid_actor_area line for it to the block (the objects keep off that area) and unticking removes it. An actor area is a numbered set of squares around the placed objects that other objects can keep off or be placed inside. The ellipsis says more choices follow."
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "Add Todo",
+      "screen": "editor/context-menu",
+      "control": "menu-item",
+      "maxLength": 32,
+      "meaning": "Item of the editor's context menu in an RMS or XS script: adds a TODO: comment on a new line above the caret's line and puts the caret in it to type the todo; the Todos column beside the code lists the script's TODO: comments (comments whose text starts with the word TODO: as written; never translate TODO:), and those of the files it includes. Same text as the + button of the Todos column."
+    },
+    "code-editor.todos.label": {
+      "message": "Todos",
+      "screen": "editor/todos",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the column beside the code where the Todos column beside the code lists the script's TODO: comments (comments whose text starts with the word TODO: as written; never translate TODO:), and those of the files it includes. Plural of todo, a short note of work still to do."
+    },
+    "code-editor.todos.title": {
+      "message": "Todos",
+      "screen": "editor/todos",
+      "control": "heading",
+      "maxLength": 16,
+      "meaning": "Heading of the column beside the code, followed by the number of todos; the Todos column beside the code lists the script's TODO: comments (comments whose text starts with the word TODO: as written; never translate TODO:), and those of the files it includes."
+    },
+    "code-editor.todos.expand": {
+      "message": "Show Todos ({count})",
+      "screen": "editor/todos",
+      "control": "tooltip",
+      "meaning": "Tooltip and accessible name of the narrow strip the Todos column collapses to; pressing it shows the column again. The Todos column beside the code lists the script's TODO: comments (comments whose text starts with the word TODO: as written; never translate TODO:), and those of the files it includes.",
+      "placeholders": {
+        "count": "How many todos the script and its included files have."
+      }
+    },
+    "code-editor.todos.add": {
+      "message": "Add Todo",
+      "screen": "editor/todos",
+      "control": "tooltip",
+      "meaning": "Tooltip and accessible name of the + button in the Todos column's heading: adds a TODO: comment on a new line above the caret's line in the code. Same text as the editor menu item code-editor.context-menu.add-todo."
+    },
+    "code-editor.todos.collapse": {
+      "message": "Collapse Todos",
+      "screen": "editor/todos",
+      "control": "tooltip",
+      "meaning": "Tooltip and accessible name of the button in the Todos column's heading that narrows the column to a strip with the count."
+    },
+    "code-editor.todos.none": {
+      "message": "No todos",
+      "screen": "editor/todos",
+      "control": "empty-state",
+      "maxLength": 24,
+      "meaning": "Shown in the Todos column while the script has no TODO: comments left but its archive still has todos marked done."
+    },
+    "code-editor.todos.empty-text": {
+      "message": "Empty todo",
+      "screen": "editor/todos",
+      "control": "label",
+      "maxLength": 24,
+      "meaning": "Shown in the Todos column for a TODO: comment with nothing written after TODO: yet."
+    },
+    "code-editor.todos.done": {
+      "message": "Done: {text}",
+      "screen": "editor/todos",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the round button at the start of a todo in the Todos column: marks the todo done, which removes its TODO: comment from the script and keeps it in the column's archive.",
+      "placeholders": {
+        "text": "The todo's text as written in the script; never translated."
+      }
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "Mark done",
+      "screen": "editor/todos",
+      "control": "tooltip",
+      "maxLength": 32,
+      "meaning": "Tooltip of the round button at the start of a todo in the Todos column: removes the todo's TODO: comment from the script and moves the todo to Archived."
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, line {line}",
+      "screen": "editor/todos",
+      "control": "accessible-name",
+      "meaning": "Accessible name of a todo in the Todos column: its text and the line of its TODO: comment; pressing it moves the caret there. Word it like the file and line pairs in Output (message.format.file-line), with {text} in place of the file name.",
+      "placeholders": {
+        "text": "The todo's text as written in the script; never translated.",
+        "line": "The 1-based line number of the todo's comment."
+      }
+    },
+    "code-editor.todos.archived": {
+      "message": "Archived",
+      "screen": "editor/todos",
+      "control": "button",
+      "maxLength": 20,
+      "meaning": "Button at the bottom of the Todos column, followed by a count: shows or hides the todos marked done (their comments were removed from the script). They can only be deleted from there."
+    },
+    "code-editor.todos.delete-all": {
+      "message": "Delete All",
+      "screen": "editor/todos",
+      "control": "button",
+      "maxLength": 16,
+      "meaning": "Button beside Archived in the Todos column while the archive is shown: deletes every archived todo of the script and its included files for good."
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, line {line}, {date, date, medium}",
+      "screen": "editor/todos",
+      "control": "label",
+      "meaning": "Second line of an archived todo in the Todos column: the file its TODO: comment was in, its line, and the day it was marked done.",
+      "placeholders": {
+        "file": "The file name, such as base.inc; never translated.",
+        "line": "The 1-based line the comment stood on.",
+        "date": "The day the todo was marked done, formatted as a date."
+      }
+    },
+    "code-editor.todos.delete": {
+      "message": "Delete for good: {text}",
+      "screen": "editor/todos",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the bin button on an archived todo in the Todos column: deletes it from the archive for good.",
+      "placeholders": {
+        "text": "The todo's text as written in the script; never translated."
+      }
+    },
+    "code-editor.todos.restore": {
+      "message": "Restore: {text}",
+      "screen": "editor/todos",
+      "control": "accessible-name",
+      "meaning": "Accessible name of an archived todo in the Todos column: clicking it brings the todo back as a TODO: comment on a new line above the text cursor's line in the open script, and removes it from the archive.",
+      "placeholders": {
+        "text": "The todo's text as written in the script; never translated."
+      }
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "Restore at the cursor",
+      "screen": "editor/todos",
+      "control": "tooltip",
+      "maxLength": 32,
+      "meaning": "Tooltip of an archived todo in the Todos column: clicking it brings the todo back as a TODO: comment above the text cursor's line in the open script."
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "Delete for good",
+      "screen": "editor/todos",
+      "control": "tooltip",
+      "maxLength": 32,
+      "meaning": "Tooltip of the bin button on an archived todo in the Todos column: deletes it from the archive for good."
     },
     "code-editor.snippets.group.own": {
       "message": "My snippets",
@@ -12710,6 +12909,15 @@
       "meaning": "Quick fix offered for a lint warning: turns that lint rule off for every script of the open folder (View > Lint Rules turns it on again). Keep {code} as written.",
       "placeholders": {
         "code": "the lint rule's code, such as RMS4001"
+      }
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "Assign actor area {number}",
+      "screen": "editor/quick-fix",
+      "control": "menu-item",
+      "meaning": "Quick action (Ctrl+.) inside a create_object block without an actor_area line: adds the line actor_area with this number, the lowest one the script and its include files do not use yet. Keep the number as written.",
+      "placeholders": {
+        "number": "the actor area number, such as 4"
       }
     },
     "code-editor.format.reason.model-unavailable": {
@@ -14253,6 +14461,208 @@
       "placeholders": {
         "count": "how many helper object rows there are"
       }
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "Selection",
+      "screen": "preview/legend",
+      "control": "tab",
+      "maxLength": 14,
+      "meaning": "Tab at the top of the list beside the map, shown while tiles are selected on a map with actor areas: lists the terrains and objects on the selected tiles. Choosing it hides the actor areas."
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "Actor Areas",
+      "screen": "preview/legend",
+      "control": "tab",
+      "maxLength": 14,
+      "meaning": "Tab at the top of the list beside the map on a map with actor areas: lists every actor area of the map and draws their squares; choosing it again while active stops drawing them. Same text as the button shown in its place while the list is closed."
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "Actor areas",
+      "screen": "preview/legend",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them)."
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "Filter actor areas",
+      "screen": "preview/legend",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the filter field at the top of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them): narrows the list by area number and object name."
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "Actor area rows",
+      "screen": "preview/legend",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the rows of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them)."
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "Area {number}",
+      "screen": "preview/legend",
+      "control": "label",
+      "maxLength": 12,
+      "meaning": "A heading row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them): one actor area by its number; the objects that reserved it follow below. Keep it short: the list is narrow.",
+      "placeholders": {
+        "number": "the actor area's number as the script writes it, such as 5"
+      }
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "Actor area {number}",
+      "screen": "preview/legend",
+      "control": "tooltip",
+      "meaning": "First line of the tooltip of a heading row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them).",
+      "placeholders": {
+        "number": "the actor area's number as the script writes it, such as 5"
+      }
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})",
+      "screen": "preview/legend",
+      "control": "fragment",
+      "meaning": "After the number in a heading row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them), shown muted: the radius of the area's squares (how many tiles each square reaches out from its centre), or several radii separated by commas.",
+      "placeholders": {
+        "radius": "the radius or radii, such as 2 or 2, 4"
+      }
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "Radius {radius}: {side} × {side} tiles",
+      "screen": "preview/legend",
+      "control": "tooltip",
+      "meaning": "A line of the tooltip of a row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them): the radius the squares use and how many tiles wide each square is.",
+      "placeholders": {
+        "radius": "how many tiles each square reaches out from its centre, such as 2",
+        "side": "the square's width in tiles, such as 5"
+      }
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "Radii {radii}",
+      "screen": "preview/legend",
+      "control": "tooltip",
+      "meaning": "A line of the tooltip of a row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them) whose squares use several radii.",
+      "placeholders": {
+        "radii": "the radii separated by commas, such as 2, 4"
+      }
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "A square at a fixed place",
+      "screen": "preview/legend",
+      "control": "tooltip",
+      "meaning": "A line of the tooltip of a row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them) for a square the script placed at given coordinates (create_actor_area) instead of around an object."
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "Paints actor area {number}",
+      "screen": "preview/legend",
+      "control": "tooltip",
+      "meaning": "A line of the tooltip of an object row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them): which actor area the object's squares belong to.",
+      "placeholders": {
+        "number": "the actor area's number, such as 5"
+      }
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, one {{count} square} other {{count} squares}}",
+      "screen": "preview/legend",
+      "control": "tooltip",
+      "meaning": "A line of the tooltip of a row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them): how many squares the row stands for.",
+      "placeholders": {
+        "count": "how many squares"
+      }
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "For players {players}",
+      "screen": "preview/legend",
+      "control": "tooltip",
+      "meaning": "A line of the tooltip of a row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them): the players (lobby slots) the squares were reserved for, when an object is placed for every player.",
+      "placeholders": {
+        "players": "the players' numbers separated by commas, such as 1, 2"
+      }
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "For no player",
+      "screen": "preview/legend",
+      "control": "tooltip",
+      "meaning": "A line of the tooltip of a row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them): some of the squares were reserved for no player in particular."
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, one {Open source for {name}, {count} square} other {Open source for {name}, {count} squares}}",
+      "screen": "preview/legend",
+      "control": "accessible-name",
+      "meaning": "Accessible name of a row of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them): clicking it opens the script line that reserved the squares.",
+      "placeholders": {
+        "name": "the row's actor area or object, such as Area 5 (2) or Gold Mine",
+        "count": "how many squares the row stands for"
+      }
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, one {{count} more square not listed} other {{count} more squares not listed}}",
+      "screen": "preview/legend",
+      "control": "status",
+      "meaning": "Shown at the end of the list beside the map of the map's actor areas (the squares objects reserve so later objects can keep away from them or stand inside them) when the map has more squares than the preview can list: how many are left out.",
+      "placeholders": {
+        "count": "how many squares are left out"
+      }
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "All actor areas",
+      "screen": "preview/legend",
+      "control": "toggle",
+      "maxLength": 24,
+      "meaning": "Tick box at the top of the list beside the map of the map's actor areas (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside), shown while the editor's cursor is in a create_object block: ticked, the block has the line avoid_all_actor_areas, so its objects keep off every actor area; ticking adds the line and unticking removes it. Keep it short: the list is narrow."
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "Avoid actor area {number}",
+      "screen": "preview/legend",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the tick box of one actor area in the list beside the map (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside), shown while the editor's cursor is in a create_object block: ticked, the block has an avoid_actor_area line for this number, so its objects keep off the area; ticking adds the line and unticking removes it.",
+      "placeholders": {
+        "number": "the actor area's number as the script writes it, such as 5"
+      }
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "not on this map",
+      "screen": "preview/legend",
+      "control": "label",
+      "maxLength": 20,
+      "meaning": "Shown muted beside an actor area's heading in the list beside the map (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside) when the create_object block at the editor's cursor avoids this number but the generated map has no squares for it, so its tick can still be removed. Lower case: it follows the heading such as Area 5."
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "Avoid all actor areas",
+      "screen": "preview/legend",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the tick box on the All actor areas row of the list beside the map (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside), shown while the editor's cursor is in a create_object block: ticked, the block has the line avoid_all_actor_areas, so its objects keep off every actor area."
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "Hide area {number}",
+      "screen": "preview/legend",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the eye button on one actor area's row in the list beside the map (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside) while its squares are drawn on the map: pressing it stops drawing them.",
+      "placeholders": {
+        "number": "the actor area's number as the script writes it, such as 5"
+      }
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "Show area {number}",
+      "screen": "preview/legend",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the eye button on one actor area's row in the list beside the map (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside) while its squares are hidden: pressing it draws them on the map again.",
+      "placeholders": {
+        "number": "the actor area's number as the script writes it, such as 5"
+      }
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "Hide all actor areas",
+      "screen": "preview/legend",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the eye button on the All actor areas row of the list beside the map (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside): pressing it stops drawing every actor area's squares on the map."
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "Show all actor areas",
+      "screen": "preview/legend",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the eye button on the All actor areas row of the list beside the map (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside) while every area is hidden: pressing it draws every actor area's squares on the map again."
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "Open the Actor Areas list",
+      "screen": "preview/map",
+      "control": "accessible-name",
+      "meaning": "Accessible name of the button Actor Areas shown over the map, where the list's Actor Areas tab stands, while the list beside the map is closed on a map with actor areas (an actor area is a numbered set of squares around placed objects that other objects can keep off or be placed inside): pressing it opens the list on its Actor Areas tab and draws the areas. It must contain the button's visible text Actor Areas."
     },
     "preview-panel.fixtures.label": {
       "message": "Internal development fixtures",
@@ -16790,6 +17200,130 @@
       "screen": "problems",
       "control": "message-action",
       "meaning": "Next-step label of the RMS lint finding RMS4013 (a built-in name of an object or another kind of thing written where a command reads a terrain), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4014.headline": {
+      "message": "This actor area is not painted",
+      "screen": "problems",
+      "control": "message-headline",
+      "meaning": "Headline of the RMS lint finding RMS4014 (an actor area number that nothing in the script or its include files paints), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4014.headline.named": {
+      "message": "Actor area {area} is not painted",
+      "screen": "problems",
+      "control": "message-headline",
+      "meaning": "Headline of the RMS lint finding RMS4014 (an actor area number that nothing in the script or its include files paints), shown in Problems and the editor, naming the number.",
+      "placeholders": {
+        "area": "the actor area number or constant as written, such as 3"
+      },
+      "translate": false
+    },
+    "message.RMS4014.cause": {
+      "message": "Nothing in the script or its include files paints this number, so avoiding it does nothing and placing inside it places no object.",
+      "screen": "problems",
+      "control": "message-cause",
+      "meaning": "Cause sentence of the RMS lint finding RMS4014 (an actor area number that nothing in the script or its include files paints), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4014.action": {
+      "message": "Paint the number with actor_area or create_actor_area",
+      "screen": "problems",
+      "control": "message-action",
+      "meaning": "Next-step label of the RMS lint finding RMS4014 (an actor area number that nothing in the script or its include files paints), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4015.headline": {
+      "message": "This actor area is never painted",
+      "screen": "problems",
+      "control": "message-headline",
+      "meaning": "Headline of the RMS lint finding RMS4015 (an object's actor_area number of 0 or below, which the game never paints), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4015.headline.named": {
+      "message": "Actor area {area} is never painted",
+      "screen": "problems",
+      "control": "message-headline",
+      "meaning": "Headline of the RMS lint finding RMS4015 (an object's actor_area number of 0 or below, which the game never paints), shown in Problems and the editor, naming the number.",
+      "placeholders": {
+        "area": "the actor area number or constant as written, such as 3"
+      },
+      "translate": false
+    },
+    "message.RMS4015.cause": {
+      "message": "The game paints an object's actor area only for numbers of 1 and above.",
+      "screen": "problems",
+      "control": "message-cause",
+      "meaning": "Cause sentence of the RMS lint finding RMS4015 (an object's actor_area number of 0 or below, which the game never paints), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4015.action": {
+      "message": "Use a number of 1 or more",
+      "screen": "problems",
+      "control": "message-action",
+      "meaning": "Next-step label of the RMS lint finding RMS4015 (an object's actor_area number of 0 or below, which the game never paints), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4016.headline": {
+      "message": "This actor area is painted later",
+      "screen": "problems",
+      "control": "message-headline",
+      "meaning": "Headline of the RMS lint finding RMS4016 (an actor area number that only a later object block, or the same block, paints), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4016.headline.named": {
+      "message": "Actor area {area} is painted later",
+      "screen": "problems",
+      "control": "message-headline",
+      "meaning": "Headline of the RMS lint finding RMS4016 (an actor area number that only a later object block, or the same block, paints), shown in Problems and the editor, naming the number.",
+      "placeholders": {
+        "area": "the actor area number or constant as written, such as 3"
+      },
+      "translate": false
+    },
+    "message.RMS4016.cause": {
+      "message": "Objects see only the actor areas painted before their own placement starts.",
+      "screen": "problems",
+      "control": "message-cause",
+      "meaning": "Cause sentence of the RMS lint finding RMS4016 (an actor area number that only a later object block, or the same block, paints), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4016.action": {
+      "message": "Paint the area in a block above this one",
+      "screen": "problems",
+      "control": "message-action",
+      "meaning": "Next-step label of the RMS lint finding RMS4016 (an actor area number that only a later object block, or the same block, paints), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4017.headline": {
+      "message": "This actor area radius is ignored",
+      "screen": "problems",
+      "control": "message-headline",
+      "meaning": "Headline of the RMS lint finding RMS4017 (an actor_area_radius ignored because the number was first painted with another radius), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4017.headline.named": {
+      "message": "The radius of actor area {area} is ignored",
+      "screen": "problems",
+      "control": "message-headline",
+      "meaning": "Headline of the RMS lint finding RMS4017 (an actor_area_radius ignored because the number was first painted with another radius), shown in Problems and the editor, naming the number.",
+      "placeholders": {
+        "area": "the actor area number or constant as written, such as 3"
+      },
+      "translate": false
+    },
+    "message.RMS4017.cause": {
+      "message": "An actor area keeps the radius it was first painted with.",
+      "screen": "problems",
+      "control": "message-cause",
+      "meaning": "Cause sentence of the RMS lint finding RMS4017 (an actor_area_radius ignored because the number was first painted with another radius), shown in Problems and the editor.",
+      "translate": false
+    },
+    "message.RMS4017.action": {
+      "message": "Use another number for another radius",
+      "screen": "problems",
+      "control": "message-action",
+      "meaning": "Next-step label of the RMS lint finding RMS4017 (an actor_area_radius ignored because the number was first painted with another radius), shown in Problems and the editor.",
       "translate": false
     },
     "editor-assistance.limited.capacity": {

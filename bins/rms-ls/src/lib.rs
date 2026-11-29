@@ -5,11 +5,13 @@ mod formatter;
 mod generation_diagnostics;
 mod latency;
 mod reference;
+mod rms_actor_areas;
 mod rms_completion;
 mod rms_docs;
 mod rms_lint;
 mod rms_navigation;
 mod source_discovery;
+mod todos;
 mod xs;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -680,6 +682,7 @@ impl Server {
             "rms/referenceLookup" => self.reference_lookup(params),
             "completionItem/resolve" => rms_docs::resolve(params)
                 .map_or_else(|| xs::resolve_completion(params, self.xs_build()), Ok),
+            "rms/todos" => self.todos(params),
             _ if self.is_xs_request(params) => self.xs_request(method, params),
             "textDocument/codeAction" => self.rms_code_actions(params),
             "textDocument/inlayHint" => self.rms_inlay_hints(params),
@@ -702,6 +705,8 @@ impl Server {
             "rms/semanticIdentity" => self.semantic_identity(params),
             "rms/snippets" => self.rms_snippets(params),
             "rms/breakpointSites" => self.breakpoint_sites(params),
+            "rms/actorAreaBlocks" => self.actor_area_blocks(params),
+            "rms/actorAreaAvoid" => self.actor_area_avoid(params),
             _ => Err(RequestError {
                 code: -32601,
                 message: "method not found".to_owned(),
@@ -1331,6 +1336,9 @@ impl Server {
         if let Some(link) = self.resolve_includes(uri, includes).first() {
             return Ok(self.include_hover(&document.source, link));
         }
+        if let Some(hover) = self.actor_area_hover(uri, document, offset) {
+            return Ok(hover);
+        }
         let Some(token) = token_at(document, offset) else {
             return Ok(Value::Null);
         };
@@ -1762,6 +1770,13 @@ impl Server {
         let (uri, position) = request_position(params)?;
         let document = self.document(uri)?;
         let offset = byte_offset(&document.source, position)?;
+        if let Some(plan) = self.actor_area_rename_plan(uri, document, offset) {
+            let plan = plan.map_err(RequestError::unavailable)?;
+            return Ok(json!({
+                "range": lsp_range(&document.source, plan.range),
+                "placeholder": plan.number.to_string(),
+            }));
+        }
         let Some((token, name)) = rms_navigation::name_at(document, offset) else {
             return Ok(Value::Null);
         };
@@ -1779,6 +1794,13 @@ impl Server {
     fn rename(&self, params: &Value) -> RequestResult<Value> {
         let (uri, position) = request_position(params)?;
         let new_name = string_field(params, "newName")?;
+        {
+            let document = self.document(uri)?;
+            let offset = byte_offset(&document.source, position)?;
+            if let Some(plan) = self.actor_area_rename_plan(uri, document, offset) {
+                return plan.map_err(RequestError::unavailable)?.edits(new_name);
+            }
+        }
         if !valid_identifier(new_name) {
             return Err(RequestError::invalid(
                 "newName is not a valid RMS identifier",

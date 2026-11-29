@@ -1,3 +1,4 @@
+pub mod actor_areas;
 mod breakpoint_sites;
 pub mod docs;
 mod editor_fixes;
@@ -8,16 +9,17 @@ mod undefined_paths;
 pub use breakpoint_sites::{BreakpointSite, BreakpointSiteKind, breakpoint_sites};
 pub use editor_fixes::{closest_name, missing_closer_fix, undefined_name_fix};
 pub use inlay::{
-    ContentKind, InlayHint, InlayHintKind, MAXIMUM_INLAY_HINTS, content_slot, inlay_hints,
-    operand_names,
+    ConstantValue, ContentKind, InlayHint, InlayHintKind, MAXIMUM_INLAY_HINTS, content_slot,
+    inlay_hints, operand_names,
 };
 pub use lint::{
-    BRANCH_NEVER_CHOSEN, CLAMPED_VALUE, GAME_CAN_CRASH, IGNORED_REDEFINITION, LINT_RULES, LintEdit,
-    LintEnvironment, LintFinding, LintFix, LintRelated, LintRule, LintSeverity,
-    MAXIMUM_LINT_RELATED, NO_EFFECT_HERE, NUMBER_FOR_A_NAME, OVERWRITTEN_ATTRIBUTE,
-    POSSIBLY_UNDEFINED_NAME, Predefined, ProgramView, UNKNOWN_COMMAND, UNUSED_DEFINITION,
-    ZERO_CHANCE_FIRST_BRANCH, closest_command, document_definitions, lint_document, lint_rule,
-    suppression_edit, unique_closest, within_one_edit,
+    ACTOR_AREA_BELOW_ONE, ACTOR_AREA_NOT_PAINTED, ACTOR_AREA_PAINTED_LATER,
+    ACTOR_AREA_RADIUS_IGNORED, BRANCH_NEVER_CHOSEN, CLAMPED_VALUE, GAME_CAN_CRASH,
+    IGNORED_REDEFINITION, LINT_RULES, LintEdit, LintEnvironment, LintFinding, LintFix, LintRelated,
+    LintRule, LintSeverity, MAXIMUM_LINT_RELATED, NO_EFFECT_HERE, NUMBER_FOR_A_NAME,
+    OVERWRITTEN_ATTRIBUTE, POSSIBLY_UNDEFINED_NAME, Predefined, ProgramView, UNKNOWN_COMMAND,
+    UNUSED_DEFINITION, ZERO_CHANCE_FIRST_BRANCH, closest_command, document_definitions,
+    lint_document, lint_rule, suppression_edit, unique_closest, within_one_edit,
 };
 
 use std::collections::{BTreeMap, BTreeSet};

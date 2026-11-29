@@ -28,6 +28,14 @@ pub struct InlayHint {
     pub content_id: Option<u32>,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ConstantValue {
+    pub value: String,
+    pub varies: bool,
+}
+
+const MAXIMUM_TERM_PIECES: usize = 255;
+
 const PARAMETER_NAMES: &[(&str, &[&str])] = &[
     ("land_position", &["x", "y"]),
     ("circle_radius", &["radius", "variance"]),
@@ -79,16 +87,18 @@ pub fn operand_names(command: &str) -> Option<&'static [&'static str]> {
         .map(|(_, names)| *names)
 }
 
-fn statements<'t>(document: &Document<'_>, tokens: &[&'t Token]) -> Vec<Vec<&'t Token>> {
-    fn finish<'t>(statements: &mut Vec<Vec<&'t Token>>, current: &mut Vec<&'t Token>) {
-        if !current.is_empty() {
-            statements.push(std::mem::take(current));
+fn statements<'t>(document: &Document<'_>, tokens: &[&'t Token]) -> Vec<Statement<'t>> {
+    fn finish<'t>(statements: &mut Vec<Statement<'t>>, current: &mut Option<Statement<'t>>) {
+        if let Some(statement) = current.take() {
+            statements.push(statement);
         }
     }
     let mut statements = Vec::new();
-    let mut current: Vec<&'t Token> = Vec::new();
+    let mut current: Option<Statement<'t>> = None;
     let mut remaining: &[StrictArgumentKind] = &[];
-    for token in tokens {
+    let mut index = 0;
+    while let Some(&token) = tokens.get(index) {
+        index += 1;
         if matches!(token.kind, TokenKind::LBrace | TokenKind::RBrace) {
             finish(&mut statements, &mut current);
             remaining = &[];
@@ -97,8 +107,28 @@ fn statements<'t>(document: &Document<'_>, tokens: &[&'t Token]) -> Vec<Vec<&'t 
         let command = strict_command(document.text(token));
         if let Some((kind, rest)) = remaining.split_first()
             && !(*kind == StrictArgumentKind::TolerantNumber && command.is_some())
+            && let Some(statement) = current.as_mut()
         {
-            current.push(token);
+            let mut operand = vec![token];
+            let text = document.text(token);
+            let numeric = matches!(
+                kind,
+                StrictArgumentKind::Number | StrictArgumentKind::TolerantNumber
+            );
+            if numeric && text.starts_with('(') && !text.ends_with(')') {
+                while let Some(&next) = tokens.get(index) {
+                    if matches!(next.kind, TokenKind::LBrace | TokenKind::RBrace) {
+                        break;
+                    }
+                    index += 1;
+                    operand.push(next);
+                    if document.text(next).ends_with(')') {
+                        break;
+                    }
+                }
+            }
+            statement.operands.push(operand);
+            statement.numeric.push(numeric);
             remaining = rest;
             if remaining.is_empty() {
                 finish(&mut statements, &mut current);
@@ -110,7 +140,11 @@ fn statements<'t>(document: &Document<'_>, tokens: &[&'t Token]) -> Vec<Vec<&'t 
         let Some(command) = command else {
             continue;
         };
-        current.push(token);
+        current = Some(Statement {
+            head: token,
+            operands: Vec::new(),
+            numeric: Vec::new(),
+        });
         remaining = command.arguments;
         if remaining.is_empty() {
             finish(&mut statements, &mut current);
@@ -120,20 +154,39 @@ fn statements<'t>(document: &Document<'_>, tokens: &[&'t Token]) -> Vec<Vec<&'t 
     statements
 }
 
+struct Statement<'t> {
+    head: &'t Token,
+    operands: Vec<Vec<&'t Token>>,
+    numeric: Vec<bool>,
+}
+
+impl Statement<'_> {
+    fn word(&self, index: usize) -> Option<&Token> {
+        match self.operands.get(index)?.as_slice() {
+            [word] => Some(*word),
+            _ => None,
+        }
+    }
+}
+
 pub fn inlay_hints(
     source: &SourceText,
     analysis: &DocumentAnalysis,
     range: ByteRange,
-    constant_value: &dyn Fn(&str) -> Option<String>,
+    constant_value: &dyn Fn(&str) -> Option<ConstantValue>,
 ) -> Vec<InlayHint> {
     let document = Document::new(source, analysis);
-    let local_values = local_constant_values(&document);
+    let local_values = local_constant_values(&document, constant_value);
     let value_of = |name: &str| {
         constant_value(name).or_else(|| {
             local_values
                 .iter()
                 .find(|(candidate, _)| candidate == name)
                 .and_then(|(_, value)| value.clone())
+                .map(|value| ConstantValue {
+                    value,
+                    varies: false,
+                })
         })
     };
     let mut hints = Vec::new();
@@ -162,19 +215,19 @@ pub fn inlay_hints(
 
 fn statement_hints(
     document: &Document<'_>,
-    statement: &[&Token],
-    value_of: &dyn Fn(&str) -> Option<String>,
+    statement: &Statement<'_>,
+    value_of: &dyn Fn(&str) -> Option<ConstantValue>,
     hints: &mut Vec<InlayHint>,
 ) {
-    let Some((head, operands)) = statement.split_first() else {
-        return;
-    };
-    let name = document.text(head);
+    let name = document.text(statement.head);
     if !known_head(name) {
         return;
     }
     if let Some(names) = operand_names(name) {
-        for (index, (operand, label)) in operands.iter().zip(names.iter()).enumerate() {
+        for (index, (words, label)) in statement.operands.iter().zip(names.iter()).enumerate() {
+            let Some(operand) = words.first() else {
+                continue;
+            };
             if !names_operand(name, index, label, operand.kind, document.text(operand)) {
                 continue;
             }
@@ -188,7 +241,29 @@ fn statement_hints(
     }
     let definition = matches!(name, "#const" | "#define");
     let condition = matches!(name, "if" | "elseif");
-    for (index, operand) in operands.iter().enumerate() {
+    for (index, words) in statement.operands.iter().enumerate() {
+        let (Some(operand), Some(last)) = (words.first(), words.last()) else {
+            continue;
+        };
+        let numeric = statement.numeric.get(index).copied().unwrap_or(false);
+        if numeric && document.text(operand).starts_with('(') {
+            let pieces = words
+                .iter()
+                .map(|word| document.text(word))
+                .collect::<Vec<_>>();
+            if let Some(value) = term_result(&pieces, value_of) {
+                hints.push(InlayHint {
+                    position: last.range.end,
+                    label: format!("= {value}"),
+                    kind: InlayHintKind::Value,
+                    content_id: None,
+                });
+            }
+            continue;
+        }
+        if words.len() != 1 {
+            continue;
+        }
         match operand.kind {
             TokenKind::Number => {
                 let Some(kind) = content_slot(name, index) else {
@@ -207,10 +282,10 @@ fn statement_hints(
             }
             TokenKind::Identifier if !condition && !(definition && index == 0) => {
                 let text = document.text(operand);
-                if let Some(value) = value_of(text) {
+                if let Some(ConstantValue { value, .. }) = value_of(text) {
                     hints.push(InlayHint {
                         position: operand.range.end,
-                        label: format!("= {value}"),
+                        label: format!("= {}", shown_value(&value)),
                         kind: InlayHintKind::Value,
                         content_id: None,
                     });
@@ -240,29 +315,55 @@ fn content_label(kind: ContentKind) -> &'static str {
     }
 }
 
-fn local_constant_values(document: &Document<'_>) -> Vec<(String, Option<String>)> {
+fn local_constant_values(
+    document: &Document<'_>,
+    constant_value: &dyn Fn(&str) -> Option<ConstantValue>,
+) -> Vec<(String, Option<String>)> {
     let mut values = Vec::<(String, Option<String>)>::new();
     for line in &document.lines {
         if line.uncertain {
             continue;
         }
         for statement in statements(document, &line.tokens) {
-            let head = document.text(statement[0]);
+            let head = document.text(statement.head);
             if !matches!(head, "#const" | "#define") {
                 continue;
             }
             let Some(name) = statement
-                .get(1)
+                .word(0)
                 .filter(|token| token.kind == TokenKind::Identifier)
             else {
                 continue;
             };
             let name = document.text(name).to_owned();
             let value = (head == "#const")
-                .then(|| statement.get(2))
+                .then(|| statement.operands.get(1))
                 .flatten()
-                .filter(|token| token.kind == TokenKind::Number)
-                .map(|token| document.text(token).to_owned());
+                .and_then(|words| match words.as_slice() {
+                    [word] if word.kind == TokenKind::Number => {
+                        Some(document.text(word).to_owned())
+                    }
+                    [first, ..] if document.text(first).starts_with('(') => {
+                        let pieces = words
+                            .iter()
+                            .map(|word| document.text(word))
+                            .collect::<Vec<_>>();
+                        let known = |name: &str| {
+                            constant_value(name).or_else(|| {
+                                values
+                                    .iter()
+                                    .find(|(candidate, _)| candidate == name)
+                                    .and_then(|(_, value)| value.clone())
+                                    .map(|value| ConstantValue {
+                                        value,
+                                        varies: false,
+                                    })
+                            })
+                        };
+                        term_value(&pieces, &known).map(canonical_number)
+                    }
+                    _ => None,
+                });
             match values.iter_mut().find(|(candidate, _)| *candidate == name) {
                 Some((_, existing)) => {
                     if *existing != value {
@@ -274,4 +375,122 @@ fn local_constant_values(document: &Document<'_>) -> Vec<(String, Option<String>
         }
     }
     values
+}
+
+fn term_result(
+    pieces: &[&str],
+    value_of: &dyn Fn(&str) -> Option<ConstantValue>,
+) -> Option<String> {
+    let inner = pieces
+        .iter()
+        .map(|piece| piece.trim_matches(['(', ')']))
+        .filter(|piece| !piece.is_empty())
+        .collect::<Vec<_>>();
+    if let [single] = inner.as_slice()
+        && plain_number(strip_signs(single).0).is_some()
+    {
+        return None;
+    }
+    term_value(pieces, value_of).map(shown_number)
+}
+
+fn term_value(pieces: &[&str], value_of: &dyn Fn(&str) -> Option<ConstantValue>) -> Option<f32> {
+    if pieces.is_empty() || pieces.len() > MAXIMUM_TERM_PIECES {
+        return None;
+    }
+    let mut parts = pieces.to_vec();
+    parts[0] = parts[0].strip_prefix('(')?.trim_start_matches('(');
+    let last = parts.len() - 1;
+    parts[last] = parts[last].strip_suffix(')')?.trim_end_matches(')');
+    let mut kept = vec![parts[0]];
+    kept.extend(parts[1..].iter().copied().filter(|piece| !piece.is_empty()));
+    if kept.len().is_multiple_of(2) {
+        return None;
+    }
+    let mut value = term_atom(kept[0], value_of)?;
+    for pair in kept[1..].chunks_exact(2) {
+        let right = term_atom(pair[1], value_of)?;
+        value = match pair[0] {
+            "+" => value + right,
+            "-" => value - right,
+            "/" if value == 0.0 || right == 0.0 => 0.0,
+            "/" => value / right,
+            "*" => value * right,
+            "%" => {
+                let left = value as i32;
+                let right = right as i32;
+                if left == 0 || right == 0 {
+                    left as f32
+                } else {
+                    left.checked_rem(right).unwrap_or(0) as f32
+                }
+            }
+            _ => return None,
+        };
+    }
+    value.is_finite().then_some(value)
+}
+
+fn term_atom(piece: &str, value_of: &dyn Fn(&str) -> Option<ConstantValue>) -> Option<f32> {
+    if piece.contains("rnd(") {
+        return None;
+    }
+    let (unsigned, negative) = strip_signs(piece);
+    if let Some(number) = plain_number(unsigned) {
+        return Some(if negative { -number } else { number });
+    }
+    let known = value_of(unsigned).filter(|known| !known.varies)?;
+    if unsigned.len() != piece.len() {
+        return Some(0.0);
+    }
+    let value = known.value.parse::<f32>().ok()?;
+    format!("{value:.6}").parse::<f32>().ok()
+}
+
+fn strip_signs(piece: &str) -> (&str, bool) {
+    let mut unsigned = piece;
+    let mut negative = false;
+    while let Some(rest) = unsigned
+        .strip_prefix(['-', '+'])
+        .filter(|rest| !rest.is_empty())
+    {
+        negative ^= unsigned.starts_with('-');
+        unsigned = rest;
+    }
+    (unsigned, negative)
+}
+
+fn plain_number(text: &str) -> Option<f32> {
+    let digits = text.bytes().filter(u8::is_ascii_digit).count();
+    let points = text.bytes().filter(|byte| *byte == b'.').count();
+    (digits > 0 && digits + points == text.len() && points <= 1)
+        .then(|| text.parse::<f32>().ok())
+        .flatten()
+}
+
+fn shown_number(value: f32) -> String {
+    let text = format!("{value:.6}");
+    let text = text.trim_end_matches('0').trim_end_matches('.');
+    match text {
+        "" | "-0" => "0".to_owned(),
+        _ => text.to_owned(),
+    }
+}
+
+fn shown_value(value: &str) -> String {
+    value
+        .parse::<f32>()
+        .ok()
+        .filter(|number| {
+            number.is_finite() && plain_number(value.trim_start_matches('-')).is_some()
+        })
+        .map_or_else(|| value.to_owned(), shown_number)
+}
+
+fn canonical_number(value: f32) -> String {
+    if value == 0.0 {
+        "0".to_owned()
+    } else {
+        value.to_string()
+    }
 }

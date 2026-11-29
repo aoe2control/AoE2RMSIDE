@@ -189,6 +189,9 @@
     "app-menu.view.outline-row": {
       "message": "Gliederungszeile anzeigen"
     },
+    "app-menu.view.todos": {
+      "message": "To-dos anzeigen"
+    },
     "app-menu.view.inlay-hints": {
       "message": "Parameterhinweise anzeigen"
     },
@@ -3186,6 +3189,18 @@
     "lint-rule.RMS4013.title": {
       "message": "Kein Gelände"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "Akteursbereich wird nirgends angelegt"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "Akteursbereich unter 1"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "Akteursbereich wird erst später angelegt"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "Radius des Akteursbereichs wird ignoriert"
+    },
     "map-icon.generate": {
       "message": "Kartensymbol erzeugen"
     },
@@ -3518,6 +3533,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "Live-Erzeugungsphasen werden ab der nächsten Ausführung ausgeblendet"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "Diese Karte hat keine Akteursbereiche"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "Führe die Karte aus, um ihre Akteursbereiche zu sehen"
     },
     "workbench.bottom-panel.label": {
       "message": "Bereich für Probleme und Ausgabe"
@@ -4126,7 +4147,7 @@
       "message": "Nebeneinander"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "Vorschau hinter dem Editor"
+      "message": "Überlagert"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "Nur Editor"
@@ -4211,6 +4232,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "Als Codeausschnitt speichern…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "Akteursbereich zuweisen"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "Akteursbereiche meiden…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "To-do hinzufügen"
+    },
+    "code-editor.todos.label": {
+      "message": "To-dos"
+    },
+    "code-editor.todos.title": {
+      "message": "To-dos"
+    },
+    "code-editor.todos.expand": {
+      "message": "To-dos anzeigen ({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "To-do hinzufügen"
+    },
+    "code-editor.todos.collapse": {
+      "message": "To-dos einklappen"
+    },
+    "code-editor.todos.none": {
+      "message": "Keine To-dos"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "Leeres To-do"
+    },
+    "code-editor.todos.done": {
+      "message": "Als erledigt markieren: {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "Als erledigt markieren"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, Zeile {line}"
+    },
+    "code-editor.todos.archived": {
+      "message": "Archiviert"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "Alle löschen"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, Zeile {line}, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "Endgültig löschen: {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "Wiederherstellen: {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "Am Cursor wiederherstellen"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "Endgültig löschen"
     },
     "code-editor.snippets.group.own": {
       "message": "Meine Codeausschnitte"
@@ -4412,6 +4493,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "{code} in diesem Arbeitsordner ausschalten"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "Akteursbereich {number} zuweisen"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "Das Editormodell ist nicht verfügbar."
@@ -5036,6 +5120,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "Hilfsobjekte ausblenden ({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "Auswahl"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "Bereiche"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "Akteursbereiche"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "Akteursbereiche filtern"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "Zeilen der Akteursbereiche"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "Bereich {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "Akteursbereich {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "Radius {radius}: {side} × {side} Felder"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "Radien {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "Ein Quadrat an fester Stelle"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "Legt Akteursbereich {number} an"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, one {{count} Quadrat} other {{count} Quadrate}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "Für Spieler {players}"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "Für keinen Spieler"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, one {Quelle für {name} öffnen, {count} Quadrat} other {Quelle für {name} öffnen, {count} Quadrate}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, one {{count} weiteres Quadrat nicht aufgeführt} other {{count} weitere Quadrate nicht aufgeführt}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "Alle Akteursbereiche"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "Akteursbereich {number} meiden"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "nicht auf der Karte"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "Alle Akteursbereiche meiden"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "Bereich {number} ausblenden"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "Bereich {number} anzeigen"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "Alle Akteursbereiche ausblenden"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "Alle Akteursbereiche anzeigen"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "Liste der Bereiche öffnen"
     },
     "preview-panel.fixtures.label": {
       "message": "Interne Entwicklungstestdaten"

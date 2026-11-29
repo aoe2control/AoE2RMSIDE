@@ -10,6 +10,7 @@ import type {
 } from './breakpoints';
 import type { XsStartOutcome } from './xs-start';
 import type { PreviewConnectionRoutesPayload } from './connection-routes';
+import type { PreviewActorAreaColumn } from './actor-areas';
 import type { PreviewSectionStart } from './section-starts';
 import type { ExecutionCostSummary, ExecutionProgressEvent } from './execution-cost';
 import type { PreviewCandidate, PreviewCandidateAcknowledgement } from './preview-candidate';
@@ -573,6 +574,7 @@ export type ApplicationMenuAction =
   | { type: 'set-xs-start-check'; enabled: boolean }
   | { type: 'set-inlay-hints'; enabled: boolean }
   | { type: 'set-outline-row'; enabled: boolean }
+  | { type: 'set-todos'; enabled: boolean }
   | { type: 'set-delete-permanently'; enabled: boolean }
   | { type: 'close-tab' }
   | { type: 'reopen-closed-tab' }
@@ -1004,6 +1006,7 @@ export interface PreviewGenerationResult {
   xsStart?: XsStartOutcome;
   reachedBreakpointIds?: number[];
   startVisionLe?: Uint8Array;
+  actorAreas?: PreviewActorAreaColumn;
   scenario?: PreviewScenarioData;
   executionCost?: ExecutionCostSummary;
 }
@@ -1876,6 +1879,9 @@ export type LanguageServerRequestMethod =
   | 'completionItem/resolve'
   | 'rms/semanticIdentity'
   | 'rms/snippets'
+  | 'rms/actorAreaBlocks'
+  | 'rms/actorAreaAvoid'
+  | 'rms/todos'
   | 'rms/validateSourceCatalogIdentity';
 
 export type LanguageServerNotificationMethod =
@@ -2156,6 +2162,17 @@ export interface SessionBreakpoints {
   lines: number[];
 }
 
+export interface SessionArchivedTodo {
+  text: string;
+  line: number;
+  archivedAt: number;
+}
+
+export interface SessionTodoArchive {
+  uri: string;
+  entries: SessionArchivedTodo[];
+}
+
 export interface RecoverySnapshot {
   version: 1;
   activeDocumentId: string | null;
@@ -2230,6 +2247,9 @@ export interface DesktopSession {
   previewStartVisionFogPercent: number;
   previewSmallTrees: boolean;
   breakpoints: SessionBreakpoints[];
+  todoArchive: SessionTodoArchive[];
+  todosCollapsed: boolean;
+  todos: boolean;
   gameTexturesFirstLinkApplied: boolean;
   gameTexturesFirstLinkInstallations: string[];
   mapIconReliefMode: MapIconRelief;

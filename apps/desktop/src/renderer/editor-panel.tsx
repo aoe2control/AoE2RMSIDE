@@ -7,6 +7,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -103,13 +104,17 @@ import {
   attachLanguageDocument,
   attachedLanguageDocumentVersion,
   configureRmsLanguage,
+  actorAreaAvoidAtPosition,
+  actorAreaBlockAtPosition,
   includeLinkAtPosition,
+  knownActorAreaBlockAtPosition,
   knownIncludeLinkAtPosition,
   openIncludedFile,
   registerActiveRmsEditor,
   onLanguageAnswersChanged,
   requestRmsSnippets,
   requestRmsSourceStructure,
+  requestTodos,
   requestXsOutlineSymbols,
   rmsConditionalIndentation,
   rmsRandomIndentation,
@@ -120,6 +125,8 @@ import {
 import { AppEditBridge, type AppEditModel } from './app-edits';
 import type { ConnectorDeployNotice } from './mcp-connector-model';
 import { cursorOnIncludeContextKey, joinConcurrentOpens } from './include-navigation';
+import { avoidActorAreasActionId, cursorInObjectBlockContextKey } from './actor-area-avoid';
+import { assignActorAreaActionId, cursorAssignsActorAreaContextKey } from './actor-area-blocks';
 import { readOnlyMessage, saveAsFromReadOnlyMessageCommandId } from './read-only-message';
 import {
   insertSnippetActionId,
@@ -200,6 +207,15 @@ import {
   type XsOutlineSymbol,
 } from './editor-outline';
 import { EditorOutlineRow } from './editor-outline-row';
+import { EditorTodosColumn, type TodoArchiveGroup } from './editor-todos-column';
+import {
+  addTodoActionId,
+  todoArchiveStore,
+  todoCaretCharacter,
+  todoInsertion,
+  type EditorTodo,
+  type EditorTodoFile,
+} from './editor-todos';
 import {
   TabDrag,
   tabAutoScrollStep,
@@ -929,6 +945,16 @@ function singleCommentLinkInRenderedLine(target: EventTarget | null): string | n
 const sourceStructureRetryDelays = [100, 250, 500, 1_000, 2_000] as const;
 const outlineCursorDelayMilliseconds = 60;
 const outlineContentDelayMilliseconds = 300;
+const todoReadDelayMilliseconds = 300;
+
+function todoMonacoRange(range: EditorTodo['marker']): monaco.Range {
+  return new monaco.Range(
+    range.start.line + 1,
+    range.start.character + 1,
+    range.end.line + 1,
+    range.end.character + 1,
+  );
+}
 
 const editorOutlineRowHeight = 24;
 
@@ -959,6 +985,9 @@ const previewLayoutButtons = {
 export function EditorPanel({
   inlayHints,
   outlineRow,
+  todos,
+  todosCollapsed,
+  onTodosCollapsedChange,
   executionFailureNotice,
   executionFailureSequence,
   onDismissExecutionFailureNotice,
@@ -975,6 +1004,9 @@ export function EditorPanel({
 }: {
   inlayHints: boolean;
   outlineRow: boolean;
+  todos: boolean;
+  todosCollapsed: boolean;
+  onTodosCollapsedChange(collapsed: boolean): void;
   executionFailureNotice: ExecutionFailureNoticeContent | null;
   executionFailureSequence: number;
   onDismissExecutionFailureNotice(): void;
@@ -1042,6 +1074,15 @@ export function EditorPanel({
     visible: boolean;
   }>({ outline: emptyOutline, path: [], visible: false });
   const outlineRowPresent = outlineRow && outlineView.visible;
+  const [todoView, setTodoView] = useState<{ key: string; files: EditorTodoFile[] } | null>(null);
+  const todoArchiveRevision = useSyncExternalStore(
+    (listener) => todoArchiveStore.subscribe(listener),
+    () => todoArchiveStore.currentRevision(),
+  );
+  const refreshTodos = useRef<() => void>(() => undefined);
+  const revealTodo = useRef<
+    (uri: string, line: number, character: number) => boolean | Promise<boolean>
+  >(() => false);
   const [tabScrollState, setTabScrollState] = useState({ left: false, right: false });
   const [draggingTabId, setDraggingTabId] = useState<string | null>(null);
   const [closingTabIds, setClosingTabIds] = useState<Set<string>>(new Set());
@@ -1054,6 +1095,7 @@ export function EditorPanel({
     visible: false,
   });
   const {
+    actorAreaAvoid,
     closeGameTexturesNotice,
     gameTexturesNoticeOpen,
     appendOutput,
@@ -1154,6 +1196,8 @@ export function EditorPanel({
   useEffect(() => appEdits.syncDocuments(workspace.documents), [appEdits, workspace.documents]);
   const highlightPreviewSourceRef = useRef(highlightPreviewSource);
   highlightPreviewSourceRef.current = highlightPreviewSource;
+  const actorAreaAvoidRef = useRef(actorAreaAvoid);
+  actorAreaAvoidRef.current = actorAreaAvoid;
   const documentOrder = workspace.documents.map((document) => document.id).join('\u0000');
   const activeDocumentCanBePinned = isPreviewScriptName(workspace.activeDocument.name);
   const displayedExecutionName = isMapTestScriptName(workspace.activeDocument.name)
@@ -1633,7 +1677,9 @@ export function EditorPanel({
   useEffect(() => {
     const handleMouseOver = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
-      const findButton = event.target.closest<HTMLElement>('.find-widget .button[role="button"]');
+      const findButton = event.target.closest<HTMLElement>(
+        '.find-widget :is(.button[role="button"], .monaco-custom-toggle)',
+      );
       if (findButton) alignFindWidgetHint(findButton);
       const row = event.target.closest<HTMLElement>('.quick-input-widget .monaco-list-row');
       if (row) alignCommandPaletteHint(row);
@@ -2088,7 +2134,20 @@ export function EditorPanel({
     const includedFileOpener = setIncludedFileOpener((uri) =>
       revealResource(instance, monaco.Uri.parse(uri), { lineNumber: 1, column: 1 }),
     );
+    revealTodo.current = (uri, line, character) =>
+      revealResource(instance, monaco.Uri.parse(uri), {
+        lineNumber: line + 1,
+        column: character + 1,
+      });
     const cursorOnInclude = instance.createContextKey<boolean>(cursorOnIncludeContextKey, false);
+    const cursorAssignsActorArea = instance.createContextKey<boolean>(
+      cursorAssignsActorAreaContextKey,
+      false,
+    );
+    const cursorInObjectBlock = instance.createContextKey<boolean>(
+      cursorInObjectBlockContextKey,
+      false,
+    );
     let includeContextRequest = 0;
     let includeContextTimer: number | null = null;
     const updateIncludeContext = () => {
@@ -2097,10 +2156,29 @@ export function EditorPanel({
       const position = instance.getPosition();
       if (!model || !position) {
         cursorOnInclude.set(false);
+        cursorAssignsActorArea.set(false);
+        cursorInObjectBlock.set(false);
+        actorAreaAvoidRef.current.publish(null);
         return;
       }
       void includeLinkAtPosition(model, position).then((link) => {
         if (request === includeContextRequest) cursorOnInclude.set(link !== null);
+      });
+      void actorAreaBlockAtPosition(model, position).then((block) => {
+        if (request !== includeContextRequest) return;
+        cursorAssignsActorArea.set(block?.assign != null);
+        cursorInObjectBlock.set(block !== null);
+      });
+      if (instance.getOption(monaco.editor.EditorOption.readOnly)) {
+        actorAreaAvoidRef.current.publish(null);
+        return;
+      }
+      const uri = model.uri.toString();
+      const version = model.getVersionId();
+      void actorAreaAvoidAtPosition(model, position).then((answer) => {
+        if (request !== includeContextRequest || instance.getModel() !== model) return;
+        if (model.isDisposed() || model.getVersionId() !== version) return;
+        actorAreaAvoidRef.current.publish(answer ? { ...answer, uri, version } : null);
       });
     };
     const refreshIncludeContext = (immediate: boolean) => {
@@ -2120,11 +2198,14 @@ export function EditorPanel({
       const position = inSelection ? instance.getPosition() : clicked;
       if (!position) return;
       const link = knownIncludeLinkAtPosition(model, position);
-      if (link === undefined) return;
+      const block = knownActorAreaBlockAtPosition(model, position);
+      if (link === undefined || block === undefined) return;
       includeContextRequest += 1;
       if (includeContextTimer !== null) window.clearTimeout(includeContextTimer);
       includeContextTimer = null;
       cursorOnInclude.set(link !== null);
+      cursorAssignsActorArea.set(block?.assign != null);
+      cursorInObjectBlock.set(block !== null);
     };
     const includeContextSubscriptions = [
       instance.onMouseDown(decideIncludeContextOnRightPress),
@@ -2132,7 +2213,31 @@ export function EditorPanel({
         refreshIncludeContext(event.source === 'mouse'),
       ),
       instance.onDidChangeModel(() => refreshIncludeContext(true)),
+      instance.onDidChangeModelContent(() => refreshIncludeContext(false)),
     ];
+    actorAreaAvoidRef.current.setApplier((state, changes) => {
+      const model = instance.getModel();
+      if (!model || model.uri.toString() !== state.uri || model.getVersionId() !== state.version) {
+        return false;
+      }
+      if (instance.getOption(monaco.editor.EditorOption.readOnly)) return false;
+      instance.pushUndoStop();
+      instance.executeEdits(
+        avoidActorAreasActionId,
+        changes.map((change) => ({
+          range: new monaco.Range(
+            change.range.start.line + 1,
+            change.range.start.character + 1,
+            change.range.end.line + 1,
+            change.range.end.character + 1,
+          ),
+          text: change.newText,
+        })),
+      );
+      instance.pushUndoStop();
+      refreshIncludeContext(true);
+      return true;
+    });
     const releaseMenuLanguage = setEditorMenuLanguage(
       () => instance.getModel()?.getLanguageId() ?? null,
     );
@@ -2152,8 +2257,11 @@ export function EditorPanel({
       editGuardRegistration.dispose();
       editorOpener.dispose();
       includedFileOpener.dispose();
+      revealTodo.current = () => false;
       for (const subscription of includeContextSubscriptions) subscription.dispose();
       if (includeContextTimer !== null) window.clearTimeout(includeContextTimer);
+      actorAreaAvoidRef.current.setApplier(null);
+      actorAreaAvoidRef.current.publish(null);
       if (viewStateTimer.current !== null) window.clearTimeout(viewStateTimer.current);
       if (fontSizeNoticeTimer.current !== null) {
         window.clearTimeout(fontSizeNoticeTimer.current);
@@ -2182,6 +2290,70 @@ export function EditorPanel({
       document.body.classList.remove('rmside-monaco-056');
     };
   }, []);
+
+  useEffect(() => {
+    const instance = editor.current;
+    if (!instance) return undefined;
+    if (!todos) {
+      setTodoView(null);
+      return undefined;
+    }
+    let request = 0;
+    let timer: number | null = null;
+    const read = () => {
+      timer = null;
+      const current = (request += 1);
+      const model = instance.getModel();
+      if (!model) {
+        setTodoView(null);
+        return;
+      }
+      const key = model.uri.toString();
+      void requestTodos(model).then((files) => {
+        if (current !== request || instance.getModel() !== model) return;
+        setTodoView((shown) => {
+          if (files === null) return shown?.key === key ? shown : null;
+          return {
+            key,
+            files: files.map((file) => ({ ...file, uri: monaco.Uri.parse(file.uri).toString() })),
+          };
+        });
+      });
+    };
+    const schedule = (immediate: boolean) => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+      if (immediate) read();
+      else timer = window.setTimeout(read, todoReadDelayMilliseconds);
+    };
+    refreshTodos.current = () => schedule(true);
+    const contentSubscriptions = new Map<monaco.editor.ITextModel, monaco.IDisposable>();
+    const watch = (model: monaco.editor.ITextModel) => {
+      contentSubscriptions.set(
+        model,
+        model.onDidChangeContent(() => schedule(false)),
+      );
+    };
+    for (const model of monaco.editor.getModels()) watch(model);
+    const subscriptions = [
+      monaco.editor.onDidCreateModel(watch),
+      monaco.editor.onWillDisposeModel((model) => {
+        contentSubscriptions.get(model)?.dispose();
+        contentSubscriptions.delete(model);
+      }),
+      instance.onDidChangeModel(() => schedule(true)),
+      instance.onDidChangeModelLanguage(() => schedule(true)),
+      onLanguageAnswersChanged(() => schedule(false)),
+    ];
+    schedule(true);
+    return () => {
+      refreshTodos.current = () => undefined;
+      if (timer !== null) window.clearTimeout(timer);
+      request += 1;
+      for (const subscription of subscriptions) subscription.dispose();
+      for (const subscription of contentSubscriptions.values()) subscription.dispose();
+    };
+  }, [todos]);
 
   useEffect(() => {
     const documentIds = new Set(workspace.documents.map((document) => document.id));
@@ -2459,6 +2631,102 @@ export function EditorPanel({
     editor.current?.focus();
   }, []);
 
+  const insertTodo = useCallback((text: string): boolean => {
+    const instance = editor.current;
+    const model = instance?.getModel();
+    const position = instance?.getPosition();
+    if (!instance || !model || !position) return false;
+    const language = model.getLanguageId();
+    if (language !== 'rms' && language !== 'xs') return false;
+    if (instance.getOption(monaco.editor.EditorOption.readOnly)) return false;
+    const lineNumber = position.lineNumber;
+    const insertion = todoInsertion(model.getLineContent(lineNumber), language, text);
+    instance.pushUndoStop();
+    instance.executeEdits(addTodoActionId, [
+      {
+        range: new monaco.Range(lineNumber, 1, lineNumber, 1),
+        text: insertion.text + model.getEOL(),
+      },
+    ]);
+    instance.pushUndoStop();
+    const caret = { lineNumber, column: insertion.caretColumn + 1 };
+    instance.setPosition(caret);
+    instance.revealPositionInCenterIfOutsideViewport(caret);
+    instance.focus();
+    refreshTodos.current();
+    return true;
+  }, []);
+  const addTodo = useCallback(() => void insertTodo(''), [insertTodo]);
+
+  const openTodo = useCallback(async (file: EditorTodoFile, todo: EditorTodo) => {
+    const { line, character } = todo.marker.end;
+    const opened = await revealTodo.current(file.uri, line, character);
+    const instance = editor.current;
+    const model = instance?.getModel();
+    if (!opened || !instance || !model || model.uri.toString() !== file.uri) return;
+    if (line + 1 > model.getLineCount()) return;
+    const caret = todoCaretCharacter(model.getLineContent(line + 1), character);
+    if (caret !== character) instance.setPosition({ lineNumber: line + 1, column: caret + 1 });
+  }, []);
+
+  const markTodoDone = useCallback(async (file: EditorTodoFile, todo: EditorTodo) => {
+    const instance = editor.current;
+    if (!instance || file.readOnly) return;
+    if (instance.getModel()?.uri.toString() !== file.uri) {
+      const opened = await revealTodo.current(
+        file.uri,
+        todo.marker.start.line,
+        todo.marker.start.character,
+      );
+      if (!opened) return;
+    }
+    const model = instance.getModel();
+    if (!model || model.uri.toString() !== file.uri) return;
+    if (instance.getOption(monaco.editor.EditorOption.readOnly)) return;
+    if (model.getValueInRange(todoMonacoRange(todo.marker)) !== 'TODO:') {
+      refreshTodos.current();
+      return;
+    }
+    instance.pushUndoStop();
+    instance.executeEdits(addTodoActionId, [{ range: todoMonacoRange(todo.removal), text: '' }]);
+    instance.pushUndoStop();
+    todoArchiveStore.archive(
+      file.uri,
+      { text: todo.text, line: todo.marker.start.line },
+      Date.now(),
+    );
+    instance.focus();
+    refreshTodos.current();
+  }, []);
+
+  const todoArchives = useMemo<TodoArchiveGroup[]>(() => {
+    void todoArchiveRevision;
+    return (todoView?.files ?? [])
+      .map((file) => ({
+        uri: file.uri,
+        name: file.name,
+        entries: todoArchiveStore.entriesOf(file.uri),
+      }))
+      .filter((group) => group.entries.length > 0);
+  }, [todoArchiveRevision, todoView]);
+  const todoCount = todoView?.files.reduce((total, file) => total + file.todos.length, 0) ?? 0;
+  const todosShown = todoView !== null && (todoCount > 0 || todoArchives.length > 0);
+  const deleteArchivedTodo = useCallback(
+    (uri: string, index: number) => todoArchiveStore.delete(uri, index),
+    [],
+  );
+  const restoreArchivedTodo = useCallback(
+    (uri: string, index: number) => {
+      const entry = todoArchiveStore.entriesOf(uri)[index];
+      if (entry && insertTodo(entry.text)) todoArchiveStore.delete(uri, index);
+    },
+    [insertTodo],
+  );
+  const deleteAllArchivedTodos = useCallback(
+    () => todoArchiveStore.deleteAll(todoArchives.map((group) => group.uri)),
+    [todoArchives],
+  );
+
   useEffect(() => {
     const instance = editor.current;
     if (!instance) return undefined;
@@ -2496,12 +2764,58 @@ export function EditorPanel({
       contextMenuOrder: 1.5,
       run: () => void openSaveSnippet(),
     });
+    const assignActorAreaAction = instance.addAction({
+      id: assignActorAreaActionId,
+      label: t('code-editor.context-menu.assign-actor-area'),
+      precondition: `editorLangId == 'rms' && !editorReadonly && ${cursorAssignsActorAreaContextKey}`,
+      contextMenuGroupId: '1_modification',
+      contextMenuOrder: 1.6,
+      run: async (current) => {
+        const model = current.getModel();
+        const position = current.getPosition();
+        if (!model || !position) return;
+        const version = model.getVersionId();
+        const block = await actorAreaBlockAtPosition(model, position);
+        const assign = block?.assign;
+        if (!assign || model.isDisposed() || model.getVersionId() !== version) return;
+        const range = new monaco.Range(
+          assign.range.start.line + 1,
+          assign.range.start.character + 1,
+          assign.range.end.line + 1,
+          assign.range.end.character + 1,
+        );
+        current.pushUndoStop();
+        current.executeEdits(assignActorAreaActionId, [{ range, text: assign.newText }]);
+        current.pushUndoStop();
+      },
+    });
+    const avoidActorAreasAction = instance.addAction({
+      id: avoidActorAreasActionId,
+      label: t('code-editor.context-menu.avoid-actor-areas'),
+      precondition: `editorLangId == 'rms' && !editorReadonly && ${cursorInObjectBlockContextKey}`,
+      contextMenuGroupId: '1_modification',
+      contextMenuOrder: 1.7,
+      run: () => actorAreaAvoid.requestShow(),
+    });
+    const addTodoAction = todos
+      ? instance.addAction({
+          id: addTodoActionId,
+          label: t('code-editor.context-menu.add-todo'),
+          precondition: "(editorLangId == 'rms' || editorLangId == 'xs') && !editorReadonly",
+          contextMenuGroupId: '1_modification',
+          contextMenuOrder: 1.8,
+          run: () => addTodo(),
+        })
+      : null;
     return () => {
       openIncludeAction.dispose();
       insertSnippetAction.dispose();
       saveSnippetAction.dispose();
+      assignActorAreaAction.dispose();
+      avoidActorAreasAction.dispose();
+      addTodoAction?.dispose();
     };
-  }, [openInsertSnippet, openSaveSnippet, t]);
+  }, [actorAreaAvoid, addTodo, openInsertSnippet, openSaveSnippet, t, todos]);
 
   const snippetsAvailable = insertSnippetAvailable(
     sourceLanguageIdForName(workspace.activeDocument.name),
@@ -3448,6 +3762,20 @@ export function EditorPanel({
             }}
             ref={container}
           />
+          {todosShown && todoView ? (
+            <EditorTodosColumn
+              archives={todoArchives}
+              collapsed={todosCollapsed}
+              files={todoView.files}
+              onAdd={addTodo}
+              onCollapsedChange={onTodosCollapsedChange}
+              onDeleteAllArchived={deleteAllArchivedTodos}
+              onDeleteArchived={deleteArchivedTodo}
+              onRestoreArchived={restoreArchivedTodo}
+              onDone={(file, todo) => void markTodoDone(file, todo)}
+              onOpen={openTodo}
+            />
+          ) : null}
           <EditorContextMenu />
           <InsertSnippetDialog
             colors={colorSchemeById(editorColorScheme)[resolvedTheme]}

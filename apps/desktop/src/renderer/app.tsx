@@ -66,6 +66,7 @@ import {
   type MapTestResultsOrigin,
 } from './map-test-results-model';
 import { MapTestProgressStore } from './map-test-progress';
+import { ActorAreaAvoidStore } from './actor-area-avoid';
 import { MapTestResultsPanel } from './map-test-results-panel';
 import { EditorGameVersionSelect } from './editor-game-version-select';
 import { EditorPanel } from './editor-panel';
@@ -139,6 +140,7 @@ import {
 } from './source-highlight';
 import { previewSourceContents } from './preview-source-content';
 import { breakpointStore } from './breakpoint-store';
+import { todoArchiveStore } from './editor-todos';
 import { breakpointDocumentKeyOfUri, breakpointPauseLocation } from './editor-breakpoints';
 import { useEditorListHandoff } from './editor-list-handoff';
 import { nextPaneIndex } from './keyboard-navigation';
@@ -286,6 +288,7 @@ export function App() {
     () => new PreviewCandidateStore({ holdMilliseconds: previewCandidateHoldMilliseconds }),
   );
   const [mapTestProgress] = useState(() => new MapTestProgressStore());
+  const [actorAreaAvoid] = useState(() => new ActorAreaAvoidStore());
   const generationActivityKind = useSyncExternalStore(
     previewCandidates.subscribeActivity,
     () => previewCandidates.activity?.kind ?? null,
@@ -348,6 +351,12 @@ export function App() {
   const [xsStartCheck, setXsStartCheck] = useState(true);
   const [inlayHints, setInlayHints] = useState(true);
   const [outlineRow, setOutlineRow] = useState(true);
+  const [todosCollapsed, setTodosCollapsed] = useState(false);
+  const [todos, setTodos] = useState(true);
+  const todoArchiveRevision = useSyncExternalStore(
+    (listener) => todoArchiveStore.subscribe(listener),
+    () => todoArchiveStore.currentRevision(),
+  );
   const [deletePermanently, setDeletePermanently] = useState(false);
   const [previewPerspective, setPreviewPerspective] = useState<PreviewPerspective>('top-down');
   const [previewLook, setPreviewLook] = useState<PreviewLook>('minimap');
@@ -918,6 +927,7 @@ export function App() {
       autoSave,
       executionProfiler,
       previewCandidates,
+      actorAreaAvoid,
       liveGenerationStages,
       gpuMapRendering,
       mapTransitions,
@@ -955,6 +965,7 @@ export function App() {
       openSourceLocation,
       executionProfiler,
       previewCandidates,
+      actorAreaAvoid,
       liveGenerationStages,
       gpuMapRendering,
       mapTransitions,
@@ -1116,6 +1127,9 @@ export function App() {
     setPreviewStartVisionFogPercent(session.previewStartVisionFogPercent);
     setPreviewSmallTrees(session.previewSmallTrees);
     breakpointStore.restore(session.breakpoints);
+    todoArchiveStore.restore(session.todoArchive);
+    setTodosCollapsed(session.todosCollapsed);
+    setTodos(session.todos);
     setExplorerExpanded(session.layout.explorerExpanded);
     setExplorerWidth(session.layout.explorerWidth);
     setPreviewLayoutState({
@@ -1200,6 +1214,9 @@ export function App() {
               document.path !== null && breakpointDocumentKeyOfUri(document.uri) === uri,
           ),
         ),
+        todoArchive: todoArchiveStore.snapshot((uri) => uri.startsWith('file:')),
+        todosCollapsed,
+        todos,
         layout: {
           explorerExpanded,
           explorerWidth,
@@ -1258,6 +1275,9 @@ export function App() {
     previewStartVisionFogPercent,
     previewSmallTrees,
     breakpointRevision,
+    todoArchiveRevision,
+    todosCollapsed,
+    todos,
     previewExpanded,
     previewLayout,
     overlayEditorShown,
@@ -1402,6 +1422,8 @@ export function App() {
         setInlayHints(action.enabled);
       } else if (action.type === 'set-outline-row') {
         setOutlineRow(action.enabled);
+      } else if (action.type === 'set-todos') {
+        setTodos(action.enabled);
       } else if (action.type === 'set-delete-permanently') {
         setDeletePermanently(action.enabled);
       } else if (action.type === 'set-live-generation-stages') {
@@ -1966,6 +1988,9 @@ export function App() {
                 <EditorPanel
                   inlayHints={inlayHints}
                   outlineRow={outlineRow}
+                  todos={todos}
+                  todosCollapsed={todosCollapsed}
+                  onTodosCollapsedChange={setTodosCollapsed}
                   executionFailureNotice={executionFailure.notice}
                   executionFailureSequence={executionFailure.raised}
                   onDismissExecutionFailureNotice={dismissExecutionFailureNotice}

@@ -16,6 +16,9 @@ import { inlineErrorText } from '../shared/message-catalog';
 import type { OutputText } from '../shared/output-message';
 import { disableRmsLintRuleCommandId, isRmsLintCode } from '../shared/rms-lint-rules';
 import { xsFormatterConvention, type SourceLanguageId } from '../shared/xs-contract';
+import { actorAreaAvoidFromLsp, type ActorAreaAvoidAnswer } from './actor-area-avoid';
+import { actorAreaBlockAt, actorAreaBlocksFromLsp, type ActorAreaBlock } from './actor-area-blocks';
+import { todosFromLsp, type EditorTodoFile } from './editor-todos';
 import {
   includeFromHover,
   includeHoverParts,
@@ -198,6 +201,75 @@ export function knownIncludeLinkAtPosition(
     line: position.lineNumber - 1,
     character: position.column - 1,
   });
+}
+
+const actorAreaBlockCache = new Map<
+  string,
+  { version: number; blocks: Promise<ActorAreaBlock[]> }
+>();
+const knownActorAreaBlocks = new Map<string, { version: number; blocks: ActorAreaBlock[] }>();
+
+export function requestActorAreaBlocks(model: monaco.editor.ITextModel): Promise<ActorAreaBlock[]> {
+  if (model.getLanguageId() !== 'rms') return Promise.resolve([]);
+  const key = model.uri.toString();
+  const version = model.getVersionId();
+  const cached = actorAreaBlockCache.get(key);
+  if (cached?.version === version) return cached.blocks;
+  const blocks = requestLanguage<unknown>('rms/actorAreaBlocks', textDocumentParams(model))
+    .then(actorAreaBlocksFromLsp)
+    .then((received) => {
+      const known = knownActorAreaBlocks.get(key);
+      if (!known || known.version <= version) {
+        knownActorAreaBlocks.set(key, { version, blocks: received });
+      }
+      return received;
+    });
+  actorAreaBlockCache.set(key, { version, blocks });
+  return blocks;
+}
+
+export async function requestTodos(
+  model: monaco.editor.ITextModel,
+): Promise<EditorTodoFile[] | null> {
+  const language = model.getLanguageId();
+  if ((language !== 'rms' && language !== 'xs') || hiddenLines(model) > 0) return null;
+  const answer = await requestLanguage<unknown>('rms/todos', textDocumentParams(model));
+  return answer === null ? null : todosFromLsp(answer);
+}
+
+export function knownActorAreaBlockAtPosition(
+  model: monaco.editor.ITextModel,
+  position: monaco.IPosition,
+): ActorAreaBlock | null | undefined {
+  const known = knownActorAreaBlocks.get(model.uri.toString());
+  if (!known || known.version !== model.getVersionId()) return undefined;
+  return actorAreaBlockAt(known.blocks, {
+    line: position.lineNumber - 1,
+    character: position.column - 1,
+  });
+}
+
+export async function actorAreaBlockAtPosition(
+  model: monaco.editor.ITextModel,
+  position: monaco.IPosition,
+): Promise<ActorAreaBlock | null> {
+  const blocks = await requestActorAreaBlocks(model);
+  return actorAreaBlockAt(blocks, {
+    line: position.lineNumber - 1,
+    character: position.column - 1,
+  });
+}
+
+export async function actorAreaAvoidAtPosition(
+  model: monaco.editor.ITextModel,
+  position: monaco.IPosition,
+): Promise<ActorAreaAvoidAnswer | null> {
+  if (model.getLanguageId() !== 'rms') return null;
+  const result = await requestLanguage<unknown>('rms/actorAreaAvoid', {
+    ...textDocumentParams(model),
+    position: { line: position.lineNumber - 1, character: position.column - 1 },
+  });
+  return actorAreaAvoidFromLsp(result);
 }
 
 export async function includeLinkAtPosition(
@@ -1217,17 +1289,19 @@ function registerProviders(
     monaco.languages.registerCodeActionProvider(
       languageId,
       {
-        provideCodeActions: async (model, range) => {
+        provideCodeActions: async (model, range, context) => {
           const lspRange = {
             start: { line: range.startLineNumber - 1, character: range.startColumn - 1 },
             end: { line: range.endLineNumber - 1, character: range.endColumn - 1 },
           };
+          const triggerKind =
+            context.trigger === monaco.languages.CodeActionTriggerType.Invoke ? 1 : 2;
           const result =
             publishedCodeActionsFor(model, lspRange) ??
             (await requestLanguage<LspCodeAction[]>('textDocument/codeAction', {
               ...textDocumentParams(model),
               range: lspRange,
-              context: { diagnostics: [] },
+              context: { diagnostics: [], triggerKind },
             }));
           const actions = (Array.isArray(result) ? result : []).flatMap((action) =>
             codeActionFromLsp(model, action),
@@ -1266,12 +1340,15 @@ const codeActionCommands = new Set([disableRmsLintRuleCommandId]);
 
 const ignoreOnLineTitle = /^Ignore (RMS\d{4}) on this line$/u;
 const turnOffInWorkspaceTitle = /^Turn off (RMS\d{4}) in this workspace$/u;
+const assignActorAreaTitle = /^Assign actor area (\d{1,10})$/u;
 
 function quickFixTitle(title: string): string {
   const ignore = ignoreOnLineTitle.exec(title)?.[1];
   if (isRmsLintCode(ignore)) return t('code-editor.quick-fix.ignore-on-line', { code: ignore });
   const turnOff = turnOffInWorkspaceTitle.exec(title)?.[1];
   if (isRmsLintCode(turnOff)) return t('code-editor.quick-fix.turn-off-rule', { code: turnOff });
+  const area = assignActorAreaTitle.exec(title)?.[1];
+  if (area) return t('code-editor.quick-fix.assign-actor-area', { number: area });
   return title;
 }
 

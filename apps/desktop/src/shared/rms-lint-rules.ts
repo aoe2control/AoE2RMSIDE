@@ -28,6 +28,10 @@ export const rmsLintRules: readonly RmsLintRule[] = Object.freeze([
   lintRule('RMS4011', 'lint-rule.RMS4011.title'),
   lintRule('RMS4012', 'lint-rule.RMS4012.title'),
   lintRule('RMS4013', 'lint-rule.RMS4013.title'),
+  lintRule('RMS4014', 'lint-rule.RMS4014.title'),
+  lintRule('RMS4015', 'lint-rule.RMS4015.title'),
+  lintRule('RMS4016', 'lint-rule.RMS4016.title'),
+  lintRule('RMS4017', 'lint-rule.RMS4017.title'),
 ]);
 
 export const disableRmsLintRuleCommandId = 'rmside.disableRmsLintRule';

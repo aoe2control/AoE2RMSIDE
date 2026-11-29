@@ -114,6 +114,7 @@ export const modalSafeMenuActions: ReadonlySet<ApplicationMenuAction['type']> = 
   'set-map-transitions',
   'set-xs-start-check',
   'set-outline-row',
+  'set-todos',
   'set-inlay-hints',
   'set-delete-permanently',
 ]);

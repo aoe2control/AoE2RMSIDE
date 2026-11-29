@@ -11,7 +11,7 @@ const WATER_TOPOLOGY_CLASS_MASK: u8 = 0x0f;
 const SHORELINE_EXCLUDED_WATER_CLASS_MASK: u8 = 0x40;
 const SHORELINE_CANDIDATE_LOW_CLASS_MASK: u8 = 0x1f;
 const FROZEN_SHORELINE_CLASS_MASK: u8 = 0xc0;
-const SECONDARY_TERRAIN_INCOMPATIBLE_MASK: u8 = 0x10;
+pub(super) const SECONDARY_TERRAIN_INCOMPATIBLE_MASK: u8 = 0x10;
 
 #[derive(Clone, Debug)]
 pub(super) struct TerrainFinalizerRules {
@@ -381,10 +381,12 @@ pub(crate) fn resolve_exact_terrain_state_observed(
                 descriptor.operation_index,
                 &crate::StageView {
                     terrain: &terrain,
+                    layer: &land_id,
                     elevation: None,
                     tile_operations: &tile_operation_indices,
                     objects: &[],
                     object_operations: &[],
+                    actor_areas: &[],
                 },
             );
         }
@@ -435,10 +437,12 @@ pub(crate) fn resolve_exact_terrain_state_observed(
                 descriptor.operation_index,
                 &crate::StageView {
                     terrain: &terrain,
+                    layer: &land_id,
                     elevation: None,
                     tile_operations: &tile_operation_indices,
                     objects: &[],
                     object_operations: &[],
+                    actor_areas: &[],
                 },
             );
         }

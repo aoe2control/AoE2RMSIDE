@@ -295,10 +295,12 @@ pub(crate) fn resolve_exact_connection_state_with_substages(
                 operation,
                 &crate::StageView {
                     terrain: &state.terrain,
+                    layer: &state.land_id,
                     elevation: None,
                     tile_operations: &state.tile_operation_indices,
                     objects: &[],
                     object_operations: &[],
+                    actor_areas: &[],
                 },
             );
             return;
@@ -316,10 +318,12 @@ pub(crate) fn resolve_exact_connection_state_with_substages(
             operation,
             &crate::StageView {
                 terrain: &terrain,
+                layer: &state.land_id,
                 elevation: None,
                 tile_operations: &operations,
                 objects: &[],
                 object_operations: &[],
+                actor_areas: &[],
             },
         );
     };
@@ -418,10 +422,12 @@ pub(crate) fn resolve_exact_connection_state_with_substages(
                 if !isolate_descriptors {
                     observer.substage(&crate::StageView {
                         terrain: &state.terrain,
+                        layer: &state.land_id,
                         elevation: None,
                         tile_operations: &state.tile_operation_indices,
                         objects: &[],
                         object_operations: &[],
+                        actor_areas: &[],
                     });
                 }
             }

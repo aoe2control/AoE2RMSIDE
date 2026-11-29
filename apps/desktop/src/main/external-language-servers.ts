@@ -20,12 +20,13 @@ import {
   isExternalRoutedMethod,
   mergeCompletion,
   mergeDiagnostics,
+  shownExternalDiagnostics,
   normalizeExternalCompletion,
   normalizeExternalHover,
   normalizeExternalLocations,
   normalizeExternalSignatureHelp,
   serverSupports,
-  type ExternalDiagnostic,
+  type AttributedExternalDiagnostic,
   type MergeDiagnostic,
 } from './external-language-merge';
 import {
@@ -60,6 +61,7 @@ export interface ExternalLanguageServersOptions {
   onAvailabilityChanged(): void;
   fileExists(path: string): boolean;
   readDiskText(path: string): string | null;
+  knownNames?: (language: ExternalLanguage) => ReadonlySet<string> | null;
   clientVersion?: string;
   budget?: LanguageServerRequestBudget;
   changeDelayMilliseconds?: number;
@@ -123,7 +125,7 @@ interface LanguageState {
   restarts: number[];
   restartTimer: ReturnType<typeof setTimeout> | null;
   exhausted: boolean;
-  external: Map<string, ExternalDiagnostic[]>;
+  external: Map<string, AttributedExternalDiagnostic[]>;
 }
 
 type ExternalDocumentLanguage = ExternalLanguage | null;
@@ -621,10 +623,15 @@ export class ExternalLanguageServers {
       (finding): finding is MergeDiagnostic =>
         !!finding && typeof finding === 'object' && 'range' in finding,
     );
-    const external = this.states[language].external.get(uri) ?? [];
+    const fillGaps = this.setting(language).fillGaps;
+    const external = shownExternalDiagnostics(
+      this.states[language].external.get(uri) ?? [],
+      this.options.knownNames?.(language) ?? null,
+      fillGaps,
+    );
     return {
       ...builtIn,
-      diagnostics: mergeDiagnostics(builtInFindings, external, this.setting(language).fillGaps),
+      diagnostics: mergeDiagnostics(builtInFindings, external, fillGaps),
     };
   }
 

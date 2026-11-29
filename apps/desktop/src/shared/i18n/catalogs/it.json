@@ -189,6 +189,9 @@
     "app-menu.view.outline-row": {
       "message": "Mostra barra della struttura"
     },
+    "app-menu.view.todos": {
+      "message": "Mostra attività da fare"
+    },
     "app-menu.view.inlay-hints": {
       "message": "Mostra suggerimenti nel codice"
     },
@@ -3186,6 +3189,18 @@
     "lint-rule.RMS4013.title": {
       "message": "Non è un terreno"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "Area attore mai creata"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "Area attore minore di 1"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "Area attore creata più tardi"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "Raggio dell’area attore ignorato"
+    },
     "map-icon.generate": {
       "message": "Genera icona della mappa"
     },
@@ -3518,6 +3533,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "Le fasi di generazione in tempo reale saranno nascoste dalla prossima esecuzione"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "Questa mappa non ha aree attore"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "Esegui la mappa per vedere le sue aree attore"
     },
     "workbench.bottom-panel.label": {
       "message": "Pannello Problemi e Output"
@@ -4126,7 +4147,7 @@
       "message": "Affiancati"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "Anteprima dietro l’editor"
+      "message": "Sovrapposti"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "Solo editor"
@@ -4211,6 +4232,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "Salva come frammento…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "Assegna area attore"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "Evita aree attore…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "Aggiungi attività"
+    },
+    "code-editor.todos.label": {
+      "message": "Attività da fare"
+    },
+    "code-editor.todos.title": {
+      "message": "Attività da fare"
+    },
+    "code-editor.todos.expand": {
+      "message": "Mostra attività da fare ({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "Aggiungi attività"
+    },
+    "code-editor.todos.collapse": {
+      "message": "Comprimi attività da fare"
+    },
+    "code-editor.todos.none": {
+      "message": "Nessuna attività"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "Attività vuota"
+    },
+    "code-editor.todos.done": {
+      "message": "Segna come completata: {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "Segna come completata"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, riga {line}"
+    },
+    "code-editor.todos.archived": {
+      "message": "Archiviate"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "Elimina tutto"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, riga {line}, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "Elimina definitivamente: {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "Ripristina: {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "Ripristina al cursore"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "Elimina definitivamente"
     },
     "code-editor.snippets.group.own": {
       "message": "I miei frammenti"
@@ -4412,6 +4493,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "Disattiva {code} in questa area di lavoro"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "Assegna area attore {number}"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "Il modello dell’editor non è disponibile."
@@ -5036,6 +5120,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "Nascondi oggetti ausiliari ({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "Selezione"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "Aree attore"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "Aree attore"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "Filtra aree attore"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "Righe delle aree attore"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "Area {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "Area attore {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "Raggio {radius}: {side} × {side} caselle"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "Raggi {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "Un quadrato in una posizione fissa"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "Crea l’area attore {number}"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, one {{count} quadrato} many {{count} quadrati} other {{count} quadrati}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "Per i giocatori {players}"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "Per nessun giocatore"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, one {Apri la sorgente di {name}, {count} quadrato} many {Apri la sorgente di {name}, {count} quadrati} other {Apri la sorgente di {name}, {count} quadrati}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, one {{count} altro quadrato non elencato} many {{count} altri quadrati non elencati} other {{count} altri quadrati non elencati}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "Tutte le aree attore"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "Evita l’area attore {number}"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "assente dalla mappa"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "Evita tutte le aree attore"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "Nascondi l’area {number}"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "Mostra l’area {number}"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "Nascondi tutte le aree attore"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "Mostra tutte le aree attore"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "Apri l’elenco Aree attore"
     },
     "preview-panel.fixtures.label": {
       "message": "Casi di test interni di sviluppo"

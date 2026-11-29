@@ -1,8 +1,11 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
+use rms_analysis::actor_areas::{
+    ActorAreaFacts, AreaDefinitions, IncludedAreas, actor_area_facts, area_definitions,
+};
 use rms_analysis::{
-    ContentKind, InlayHintKind, LintEnvironment, LintFinding, LintFix, LintSeverity,
+    ConstantValue, ContentKind, InlayHintKind, LintEnvironment, LintFinding, LintFix, LintSeverity,
     MAXIMUM_LINT_RELATED, Predefined, ProgramView, document_definitions, inlay_hints,
     lint_document, lint_rule, missing_closer_fix, suppression_edit, undefined_name_fix,
 };
@@ -172,6 +175,23 @@ pub(crate) fn request_range(source: &SourceText, params: &Value) -> RequestResul
     })
 }
 
+fn whole_lines(bytes: &[u8], range: ByteRange) -> ByteRange {
+    let start = (range.start.0 as usize).min(bytes.len());
+    let end = (range.end.0 as usize).clamp(start, bytes.len());
+    let line_start = bytes[..start]
+        .iter()
+        .rposition(|byte| *byte == b'\n')
+        .map_or(0, |index| index + 1);
+    let line_end = bytes[end..]
+        .iter()
+        .position(|byte| matches!(byte, b'\r' | b'\n'))
+        .map_or(bytes.len(), |index| end + index);
+    ByteRange {
+        start: ByteOffset(line_start as u32),
+        end: ByteOffset(line_end as u32),
+    }
+}
+
 fn overlaps(left: ByteRange, right: ByteRange) -> bool {
     left.start <= right.end && right.start <= left.end
 }
@@ -179,8 +199,9 @@ fn overlaps(left: ByteRange, right: ByteRange) -> bool {
 #[derive(Default)]
 pub(crate) struct DocumentFacts {
     defined: Vec<String>,
-    values: Vec<(String, Option<String>)>,
+    pub(crate) values: Vec<(String, Option<String>)>,
     identifiers: Vec<String>,
+    pub(crate) actor_areas: ActorAreaFacts,
 }
 
 impl OpenDocument {
@@ -198,6 +219,7 @@ impl OpenDocument {
                 .collect::<BTreeSet<_>>()
                 .into_iter()
                 .collect(),
+            actor_areas: actor_area_facts(&self.source, &self.analysis),
         })
     }
 }
@@ -306,6 +328,23 @@ impl Server {
                 .contains(rms_analysis::POSSIBLY_UNDEFINED_NAME))
         .then(|| self.include_closure_definitions(uri))
         .flatten();
+        let area_closure = (entry
+            && rms_analysis::actor_areas::mentions_actor_areas(document.source.text())
+            && !(self
+                .lint_disabled
+                .contains(rms_analysis::ACTOR_AREA_NOT_PAINTED)
+                && self
+                    .lint_disabled
+                    .contains(rms_analysis::ACTOR_AREA_PAINTED_LATER)))
+        .then(|| self.include_closure_documents(uri))
+        .flatten();
+        let mut area_values = AreaDefinitions::new();
+        if let Some(closure) = &area_closure {
+            area_definitions(&document.facts().values, &mut area_values);
+            for included in closure {
+                area_definitions(&included.facts().values, &mut area_values);
+            }
+        }
         let vocabulary = self.vocabulary();
         let run_labels = self.run_setting_labels();
         let predefined = |name: &str| {
@@ -361,6 +400,13 @@ impl Server {
                 .is_some()
                 .then_some(&predefined as &dyn Fn(&str) -> Predefined),
             disabled: &self.lint_disabled,
+            actor_areas: area_closure.as_ref().map(|closure| IncludedAreas {
+                facts: closure
+                    .iter()
+                    .map(|included| &included.facts().actor_areas)
+                    .collect(),
+                definitions: &area_values,
+            }),
         };
         lint_document(&document.source, &document.analysis, &environment)
     }
@@ -378,6 +424,14 @@ impl Server {
         uri: &str,
         names_of: impl Fn(&DocumentFacts) -> &Vec<String>,
     ) -> Option<BTreeSet<String>> {
+        let mut names = BTreeSet::new();
+        for document in self.include_closure_documents(uri)? {
+            names.extend(names_of(document.facts()).iter().cloned());
+        }
+        Some(names)
+    }
+
+    pub(crate) fn include_closure_documents(&self, uri: &str) -> Option<Vec<&OpenDocument>> {
         let documents = self.analysis_documents();
         let find = |target: &str| {
             documents
@@ -385,13 +439,13 @@ impl Server {
                 .find(|(candidate, _)| *candidate == target)
                 .map(|(_, document)| *document)
         };
-        let mut names = BTreeSet::new();
+        let mut included = Vec::new();
         let mut visited = BTreeSet::from([uri.to_owned()]);
         let mut queue = VecDeque::from([uri.to_owned()]);
         while let Some(current) = queue.pop_front() {
             let document = find(&current)?;
             if current != uri {
-                names.extend(names_of(document.facts()).iter().cloned());
+                included.push(document);
             }
             let includes = include_syntax(document)
                 .into_iter()
@@ -407,7 +461,7 @@ impl Server {
                 }
             }
         }
-        Some(names)
+        Some(included)
     }
 
     fn strict_parts(
@@ -446,11 +500,26 @@ impl Server {
         let uri = text_document_uri(params)?;
         let document = self.document(uri)?;
         let requested = request_range(&document.source, params)?;
-        Ok(Value::Array(
-            self.rms_code_actions_for(uri, document, &[requested], None)
-                .pop()
-                .unwrap_or_default(),
-        ))
+        let mut actions = self
+            .rms_code_actions_for(uri, document, &[requested], None)
+            .pop()
+            .unwrap_or_default();
+        if params
+            .pointer("/context/triggerKind")
+            .and_then(Value::as_u64)
+            == Some(1)
+            && let Some(assign) = self.assign_actor_area_action(uri, document, requested)
+        {
+            if actions.is_empty() {
+                let lines = whole_lines(document.source.bytes(), requested);
+                actions = self
+                    .rms_code_actions_for(uri, document, &[lines], None)
+                    .pop()
+                    .unwrap_or_default();
+            }
+            actions.push(assign);
+        }
+        Ok(Value::Array(actions))
     }
 
     pub(crate) fn rms_code_actions_for(
@@ -717,6 +786,7 @@ impl Server {
                     }
                     Some(value)
                 })
+                .chain(self.actor_area_hints(uri, document, requested))
                 .collect(),
         ))
     }
@@ -726,8 +796,8 @@ impl Server {
         uri: &str,
         document: &OpenDocument,
         program: &SemanticProgram,
-    ) -> BTreeMap<String, String> {
-        let mut values = BTreeMap::new();
+    ) -> BTreeMap<String, ConstantValue> {
+        let mut values = BTreeMap::<String, ConstantValue>::new();
         for decision in &program.decisions {
             if decision.kind != ParsedDecisionKind::Definition || !decision.result {
                 continue;
@@ -754,9 +824,24 @@ impl Server {
             let (Some(name), Some(value)) = (words.next(), decision.values.first()) else {
                 continue;
             };
-            values
-                .entry(String::from_utf8_lossy(name).into_owned())
-                .or_insert_with(|| value.clone());
+            let name = String::from_utf8_lossy(name).into_owned();
+            if values.contains_key(&name) {
+                continue;
+            }
+            let varies = words.any(|word| {
+                let word = String::from_utf8_lossy(word);
+                word.contains("rnd(")
+                    || values
+                        .get(word.trim_matches(['(', ')', '-', '+']))
+                        .is_some_and(|known| known.varies)
+            });
+            values.insert(
+                name,
+                ConstantValue {
+                    value: value.clone(),
+                    varies,
+                },
+            );
         }
         values
     }

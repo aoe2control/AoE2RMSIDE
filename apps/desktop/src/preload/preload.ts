@@ -188,6 +188,9 @@ const languageServerRequestMethods = new Set<LanguageServerRequestMethod>([
   'completionItem/resolve',
   'rms/semanticIdentity',
   'rms/snippets',
+  'rms/actorAreaBlocks',
+  'rms/actorAreaAvoid',
+  'rms/todos',
   'rms/validateSourceCatalogIdentity',
 ]);
 

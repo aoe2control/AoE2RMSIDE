@@ -189,6 +189,9 @@
     "app-menu.view.outline-row": {
       "message": "Mostrar barra de esquema"
     },
+    "app-menu.view.todos": {
+      "message": "Mostrar tareas pendientes"
+    },
     "app-menu.view.inlay-hints": {
       "message": "Mostrar sugerencias en el código"
     },
@@ -3186,6 +3189,18 @@
     "lint-rule.RMS4013.title": {
       "message": "No es un terreno"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "Área de actor que nunca se crea"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "Área de actor menor que 1"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "Área de actor creada más tarde"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "Radio de área de actor ignorado"
+    },
     "map-icon.generate": {
       "message": "Generar icono del mapa"
     },
@@ -3518,6 +3533,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "Las etapas de generación en directo se ocultarán a partir de la próxima ejecución"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "Este mapa no tiene áreas de actor"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "Ejecuta el mapa para ver sus áreas de actor"
     },
     "workbench.bottom-panel.label": {
       "message": "Panel de problemas y salida"
@@ -4126,7 +4147,7 @@
       "message": "Lado a lado"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "Vista previa detrás del editor"
+      "message": "En capas"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "Solo el editor"
@@ -4211,6 +4232,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "Guardar como fragmento…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "Asignar área de actor"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "Evitar áreas de actor…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "Añadir tarea pendiente"
+    },
+    "code-editor.todos.label": {
+      "message": "Tareas pendientes"
+    },
+    "code-editor.todos.title": {
+      "message": "Pendientes"
+    },
+    "code-editor.todos.expand": {
+      "message": "Mostrar tareas pendientes ({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "Añadir tarea pendiente"
+    },
+    "code-editor.todos.collapse": {
+      "message": "Contraer tareas pendientes"
+    },
+    "code-editor.todos.none": {
+      "message": "Sin tareas pendientes"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "Tarea pendiente vacía"
+    },
+    "code-editor.todos.done": {
+      "message": "Marcar como completada: {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "Marcar como completada"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, línea {line}"
+    },
+    "code-editor.todos.archived": {
+      "message": "Archivadas"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "Eliminar todo"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, línea {line}, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "Eliminar permanentemente: {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "Restaurar: {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "Restaurar en el cursor"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "Eliminar permanentemente"
     },
     "code-editor.snippets.group.own": {
       "message": "Mis fragmentos de código"
@@ -4412,6 +4493,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "Desactivar {code} en este espacio de trabajo"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "Asignar área de actor {number}"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "El modelo del editor no está disponible."
@@ -5036,6 +5120,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "Ocultar objetos auxiliares ({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "Selección"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "Áreas de actor"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "Áreas de actor"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "Filtrar áreas de actor"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "Filas de áreas de actor"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "Área {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "Área de actor {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "Radio {radius}: {side} × {side} casillas"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "Radios {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "Un cuadrado en un lugar fijo"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "Crea el área de actor {number}"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, one {{count} cuadrado} many {{count} cuadrados} other {{count} cuadrados}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "Para los jugadores {players}"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "Para ningún jugador"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, one {Abrir el origen de {name}, {count} cuadrado} many {Abrir el origen de {name}, {count} cuadrados} other {Abrir el origen de {name}, {count} cuadrados}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, one {{count} cuadrado más sin listar} many {{count} cuadrados más sin listar} other {{count} cuadrados más sin listar}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "Todas las áreas de actor"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "Evitar el área de actor {number}"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "no está en este mapa"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "Evitar todas las áreas de actor"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "Ocultar el área {number}"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "Mostrar el área {number}"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "Ocultar todas las áreas de actor"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "Mostrar todas las áreas de actor"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "Abrir la lista Áreas de actor"
     },
     "preview-panel.fixtures.label": {
       "message": "Casos de prueba internos de desarrollo"

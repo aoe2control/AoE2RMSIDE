@@ -197,6 +197,9 @@
     "app-menu.view.outline-row": {
       "message": "Hiện thanh dàn ý"
     },
+    "app-menu.view.todos": {
+      "message": "Hiện việc cần làm"
+    },
     "app-menu.view.inlay-hints": {
       "message": "Hiện gợi ý trong dòng"
     },
@@ -3194,6 +3197,18 @@
     "lint-rule.RMS4013.title": {
       "message": "Không phải địa hình"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "Vùng tác nhân không được tạo"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "Số vùng tác nhân nhỏ hơn 1"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "Vùng tác nhân được tạo sau"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "Bán kính vùng tác nhân bị bỏ qua"
+    },
     "map-icon.generate": {
       "message": "Tạo biểu tượng bản đồ"
     },
@@ -3526,6 +3541,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "Các giai đoạn tạo sẽ không hiện trực tiếp từ lượt chạy sau"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "Bản đồ này không có vùng tác nhân"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "Hãy chạy bản đồ để xem các vùng tác nhân"
     },
     "workbench.bottom-panel.label": {
       "message": "Bảng Vấn đề và Đầu ra"
@@ -4134,7 +4155,7 @@
       "message": "Cạnh nhau"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "Xem trước sau trình soạn thảo"
+      "message": "Xếp lớp"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "Chỉ trình soạn thảo"
@@ -4219,6 +4240,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "Lưu thành đoạn mã…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "Gán vùng tác nhân"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "Tránh vùng tác nhân…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "Thêm việc cần làm"
+    },
+    "code-editor.todos.label": {
+      "message": "Việc cần làm"
+    },
+    "code-editor.todos.title": {
+      "message": "Việc cần làm"
+    },
+    "code-editor.todos.expand": {
+      "message": "Hiện việc cần làm ({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "Thêm việc cần làm"
+    },
+    "code-editor.todos.collapse": {
+      "message": "Thu gọn việc cần làm"
+    },
+    "code-editor.todos.none": {
+      "message": "Không có việc cần làm"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "Việc cần làm trống"
+    },
+    "code-editor.todos.done": {
+      "message": "Xong: {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "Đánh dấu đã xong"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, dòng {line}"
+    },
+    "code-editor.todos.archived": {
+      "message": "Đã lưu trữ"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "Xóa tất cả"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, dòng {line}, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "Xóa vĩnh viễn: {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "Khôi phục: {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "Khôi phục tại con trỏ"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "Xóa vĩnh viễn"
     },
     "code-editor.snippets.group.own": {
       "message": "Đoạn mã của tôi"
@@ -4420,6 +4501,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "Tắt {code} trong không gian làm việc này"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "Gán vùng tác nhân {number}"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "Mô hình trình soạn thảo không khả dụng."
@@ -5044,6 +5128,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "Ẩn đối tượng hỗ trợ ({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "Đã chọn"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "Vùng tác nhân"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "Vùng tác nhân"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "Lọc vùng tác nhân"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "Các dòng vùng tác nhân"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "Vùng {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "Vùng tác nhân {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "Bán kính {radius}: {side} × {side} ô"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "Bán kính {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "Một ô vuông ở vị trí cố định"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "Tạo vùng tác nhân {number}"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, other {{count} ô vuông}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "Cho người chơi {players}"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "Không cho người chơi nào"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, other {Mở mã nguồn cho {name}, {count} ô vuông}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, other {Còn {count} ô vuông không được liệt kê}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "Tất cả vùng tác nhân"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "Tránh vùng tác nhân {number}"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "không có trên bản đồ"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "Tránh mọi vùng tác nhân"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "Ẩn vùng {number}"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "Hiện vùng {number}"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "Ẩn mọi vùng tác nhân"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "Hiện mọi vùng tác nhân"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "Mở danh sách Vùng tác nhân"
     },
     "preview-panel.fixtures.label": {
       "message": "Dữ liệu thử nghiệm phát triển nội bộ"

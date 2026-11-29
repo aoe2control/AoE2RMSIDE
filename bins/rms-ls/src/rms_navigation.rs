@@ -137,7 +137,7 @@ impl Server {
         documents
     }
 
-    fn related_documents<'a>(
+    pub(crate) fn related_documents<'a>(
         &'a self,
         uri: &str,
         document: &'a OpenDocument,
@@ -189,6 +189,9 @@ impl Server {
                 |target| json!({ "uri": target, "range": crate::empty_range() }),
             ));
         }
+        if let Some(found) = self.actor_area_definition(uri, document, offset) {
+            return Ok(found);
+        }
         let Some((_, name)) = name_at(document, offset) else {
             return Ok(Value::Null);
         };
@@ -218,13 +221,16 @@ impl Server {
         let (uri, position) = request_position(params)?;
         let document = self.document(uri)?;
         let offset = byte_offset(&document.source, position)?;
-        let Some((_, name)) = name_at(document, offset) else {
-            return Ok(json!([]));
-        };
         let declarations = params
             .pointer("/context/includeDeclaration")
             .and_then(Value::as_bool)
             .unwrap_or(true);
+        if let Some(found) = self.actor_area_references(uri, document, offset, declarations) {
+            return Ok(found);
+        }
+        let Some((_, name)) = name_at(document, offset) else {
+            return Ok(json!([]));
+        };
         let mut locations = Vec::new();
         for (candidate_uri, candidate) in self.related_documents(uri, document) {
             let defined = definition_tokens(candidate)
@@ -245,6 +251,9 @@ impl Server {
         let (uri, position) = request_position(params)?;
         let document = self.document(uri)?;
         let offset = byte_offset(&document.source, position)?;
+        if let Some(found) = self.actor_area_highlights(uri, document, offset) {
+            return Ok(found);
+        }
         let Some((_, name)) = name_at(document, offset) else {
             return Ok(json!([]));
         };

@@ -68,6 +68,10 @@ export interface ExternalDiagnostic {
   message: string;
 }
 
+export interface AttributedExternalDiagnostic extends ExternalDiagnostic {
+  undefinedName?: string;
+}
+
 export interface MergeDiagnostic {
   range: LspRange;
   severity?: unknown;
@@ -100,15 +104,20 @@ export function externalDiagnosticMessage(message: string, code: unknown): strin
 
 export function attributeExternalDiagnostics(
   raw: unknown,
-  server: { displayName: string; codePrefix: string },
+  server: {
+    displayName: string;
+    codePrefix: string;
+    undefinedName?: (message: string) => string | null;
+  },
   convertRange: (range: LspRange) => LspRange,
-): ExternalDiagnostic[] {
+): AttributedExternalDiagnostic[] {
   if (!Array.isArray(raw)) return [];
-  const diagnostics: ExternalDiagnostic[] = [];
+  const diagnostics: AttributedExternalDiagnostic[] = [];
   for (const entry of raw.slice(0, externalBounds.diagnosticsPerDocument)) {
     const value = entry as Record<string, unknown> | null;
     if (!value || typeof value !== 'object' || !isLspRange(value.range)) continue;
     if (typeof value.message !== 'string' || value.message.trim() === '') continue;
+    const undefinedName = server.undefinedName?.(value.message.slice(0, 512)) ?? null;
     const severity =
       typeof value.severity === 'number' && [1, 2, 3, 4].includes(value.severity)
         ? value.severity
@@ -122,9 +131,23 @@ export function attributeExternalDiagnostics(
         externalDiagnosticMessage(value.message, value.code),
         externalBounds.diagnosticMessage,
       ),
+      ...(undefinedName ? { undefinedName } : {}),
     });
   }
   return diagnostics;
+}
+
+export function shownExternalDiagnostics(
+  external: readonly AttributedExternalDiagnostic[],
+  knownNames: ReadonlySet<string> | null,
+  fillGaps: boolean,
+): ExternalDiagnostic[] {
+  const shown: ExternalDiagnostic[] = [];
+  for (const { undefinedName, ...finding } of external) {
+    if (fillGaps && undefinedName !== undefined && knownNames?.has(undefinedName)) continue;
+    shown.push(finding);
+  }
+  return shown;
 }
 
 function overlapsOnStartLine(left: LspRange, right: LspRange): boolean {

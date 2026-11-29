@@ -9,6 +9,7 @@ import type {
 import type { EditorColorSchemeId } from '../shared/editor-color-scheme';
 import type { PreviewLook, PreviewPerspective } from '../shared/game-art';
 import type { OutputMessage } from '../shared/output-message';
+import type { ActorAreaAvoidStore } from './actor-area-avoid';
 import type { EditorPointerLeave } from './editor-list-handoff';
 import type { ExecutionProfilerStore } from './execution-profiler';
 import type { MapTestProgressStore } from './map-test-progress';
@@ -69,6 +70,7 @@ export interface AppPanelContextValue {
   autoSave: boolean;
   executionProfiler: ExecutionProfilerStore;
   previewCandidates: PreviewCandidateStore;
+  actorAreaAvoid: ActorAreaAvoidStore;
   liveGenerationStages: boolean;
   gpuMapRendering: boolean;
   mapTransitions: boolean;

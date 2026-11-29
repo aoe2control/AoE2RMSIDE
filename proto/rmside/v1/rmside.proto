@@ -91,6 +91,7 @@ message Capabilities {
   bool breakpoints = 28;
   bool start_vision = 29;
   bool scenario_data = 30;
+  bool actor_areas = 31;
 }
 
 enum MapTestStatus {
@@ -722,6 +723,12 @@ message ColumnarMapState {
   bytes appearance_instance_ids_le = 17;
   bytes start_vision_le = 18;
   ScenarioData scenario = 19;
+  ActorAreaColumns actor_areas = 20;
+}
+
+message ActorAreaColumns {
+  uint32 total_areas = 1;
+  bytes records_le = 2;
 }
 
 message ScenarioData {

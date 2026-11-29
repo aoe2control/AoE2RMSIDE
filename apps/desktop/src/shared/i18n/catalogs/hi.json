@@ -197,6 +197,9 @@
     "app-menu.view.outline-row": {
       "message": "रूपरेखा पंक्ति दिखाएँ"
     },
+    "app-menu.view.todos": {
+      "message": "टूडू दिखाएँ"
+    },
     "app-menu.view.inlay-hints": {
       "message": "इनले संकेत दिखाएँ"
     },
@@ -3194,6 +3197,18 @@
     "lint-rule.RMS4013.title": {
       "message": "भूभाग नहीं"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "एक्टर क्षेत्र कहीं नहीं बनता"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "एक्टर क्षेत्र की संख्या 1 से कम"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "एक्टर क्षेत्र बाद में बनता है"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "एक्टर क्षेत्र की त्रिज्या का असर नहीं"
+    },
     "map-icon.generate": {
       "message": "मानचित्र का आइकन बनाएँ"
     },
@@ -3526,6 +3541,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "अगले रन से निर्माण के चरण छिपेंगे"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "इस मानचित्र में कोई एक्टर क्षेत्र नहीं है"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "एक्टर क्षेत्र देखने के लिए मानचित्र चलाएँ"
     },
     "workbench.bottom-panel.label": {
       "message": "समस्याएँ और आउटपुट पैनल"
@@ -4134,7 +4155,7 @@
       "message": "अगल-बगल"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "संपादक के पीछे पूर्वावलोकन"
+      "message": "परतों में"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "केवल संपादक"
@@ -4219,6 +4240,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "स्निपेट के रूप में सहेजें…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "एक्टर क्षेत्र निर्धारित करें"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "एक्टर क्षेत्रों से बचें…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "टूडू जोड़ें"
+    },
+    "code-editor.todos.label": {
+      "message": "टूडू"
+    },
+    "code-editor.todos.title": {
+      "message": "टूडू"
+    },
+    "code-editor.todos.expand": {
+      "message": "टूडू दिखाएँ ({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "टूडू जोड़ें"
+    },
+    "code-editor.todos.collapse": {
+      "message": "टूडू समेटें"
+    },
+    "code-editor.todos.none": {
+      "message": "कोई टूडू नहीं"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "खाली टूडू"
+    },
+    "code-editor.todos.done": {
+      "message": "पूरा हुआ: {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "पूरा हुआ चिह्नित करें"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, पंक्ति {line}"
+    },
+    "code-editor.todos.archived": {
+      "message": "संग्रहीत"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "सभी हटाएँ"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, पंक्ति {line}, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "हमेशा के लिए हटाएँ: {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "बहाल करें: {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "कर्सर पर बहाल करें"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "हमेशा के लिए हटाएँ"
     },
     "code-editor.snippets.group.own": {
       "message": "मेरे स्निपेट"
@@ -4420,6 +4501,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "इस कार्यक्षेत्र में {code} बंद करें"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "एक्टर क्षेत्र {number} निर्धारित करें"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "संपादक का मॉडल उपलब्ध नहीं है।"
@@ -5044,6 +5128,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "सहायक वस्तुएँ छिपाएँ ({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "चयन"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "एक्टर क्षेत्र"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "एक्टर क्षेत्र"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "एक्टर क्षेत्र फ़िल्टर करें"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "एक्टर क्षेत्रों की पंक्तियाँ"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "क्षेत्र {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "एक्टर क्षेत्र {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "त्रिज्या {radius}: {side} × {side} टाइल"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "त्रिज्याएँ {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "तय जगह पर एक वर्ग"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "एक्टर क्षेत्र {number} बनाता है"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, one {{count} वर्ग} other {{count} वर्ग}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "खिलाड़ी {players} के लिए"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "किसी खिलाड़ी के लिए नहीं"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, one {{name} का स्रोत खोलें, {count} वर्ग} other {{name} का स्रोत खोलें, {count} वर्ग}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, one {{count} और वर्ग सूची में नहीं} other {{count} और वर्ग सूची में नहीं}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "सभी एक्टर क्षेत्र"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "एक्टर क्षेत्र {number} से बचें"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "इस मानचित्र पर नहीं"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "सभी एक्टर क्षेत्रों से बचें"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "क्षेत्र {number} छिपाएँ"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "क्षेत्र {number} दिखाएँ"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "सभी एक्टर क्षेत्र छिपाएँ"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "सभी एक्टर क्षेत्र दिखाएँ"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "एक्टर क्षेत्र सूची खोलें"
     },
     "preview-panel.fixtures.label": {
       "message": "आंतरिक डेवलपमेंट परीक्षण डेटा"

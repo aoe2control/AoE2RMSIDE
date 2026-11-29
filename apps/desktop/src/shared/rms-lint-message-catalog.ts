@@ -174,4 +174,40 @@ export const rmsLintCatalog: Record<string, RmsLintCatalogEntry> = {
     },
     action: step('message.RMS4013.action'),
   },
+  RMS4014: {
+    severity: 'warning',
+    headline: (facts) => {
+      const area = /paints actor area (\S+?),/u.exec(facts.core)?.[1];
+      return area ? t('message.RMS4014.headline.named', { area }) : t('message.RMS4014.headline');
+    },
+    cause: 'message.RMS4014.cause',
+    action: step('message.RMS4014.action'),
+  },
+  RMS4015: {
+    severity: 'warning',
+    headline: (facts) => {
+      const area = /actor area for (\S+?):/u.exec(facts.core)?.[1];
+      return area ? t('message.RMS4015.headline.named', { area }) : t('message.RMS4015.headline');
+    },
+    cause: 'message.RMS4015.cause',
+    action: step('message.RMS4015.action'),
+  },
+  RMS4016: {
+    severity: 'info',
+    headline: (facts) => {
+      const area = /^Actor area (\S+) is painted/u.exec(facts.core.trim())?.[1];
+      return area ? t('message.RMS4016.headline.named', { area }) : t('message.RMS4016.headline');
+    },
+    cause: 'message.RMS4016.cause',
+    action: step('message.RMS4016.action'),
+  },
+  RMS4017: {
+    severity: 'info',
+    headline: (facts) => {
+      const area = /^Actor area (\S+) keeps/u.exec(facts.core.trim())?.[1];
+      return area ? t('message.RMS4017.headline.named', { area }) : t('message.RMS4017.headline');
+    },
+    cause: 'message.RMS4017.cause',
+    action: step('message.RMS4017.action'),
+  },
 };

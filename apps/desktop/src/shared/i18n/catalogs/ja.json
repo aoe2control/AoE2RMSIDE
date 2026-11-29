@@ -197,6 +197,9 @@
     "app-menu.view.outline-row": {
       "message": "アウトライン行を表示"
     },
+    "app-menu.view.todos": {
+      "message": "ToDo を表示"
+    },
     "app-menu.view.inlay-hints": {
       "message": "インレイヒントを表示"
     },
@@ -3194,6 +3197,18 @@
     "lint-rule.RMS4013.title": {
       "message": "地形ではない名前"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "塗られていないアクターエリア"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "1 未満のアクターエリア"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "後から塗られるアクターエリア"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "無視されるアクターエリアの半径"
+    },
     "map-icon.generate": {
       "message": "マップアイコンを生成"
     },
@@ -3526,6 +3541,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "次回の実行から生成途中のマップを非表示にします"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "このマップにはアクターエリアがありません"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "アクターエリアを見るには、マップを実行してください"
     },
     "workbench.bottom-panel.label": {
       "message": "問題と出力のパネル"
@@ -4134,7 +4155,7 @@
       "message": "左右に並べる"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "エディターの背面にプレビュー"
+      "message": "重ねて表示"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "エディターのみ"
@@ -4219,6 +4240,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "スニペットとして保存…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "アクターエリアを割り当て"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "アクターエリアを避ける…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "ToDo を追加"
+    },
+    "code-editor.todos.label": {
+      "message": "ToDo"
+    },
+    "code-editor.todos.title": {
+      "message": "ToDo"
+    },
+    "code-editor.todos.expand": {
+      "message": "ToDo を表示（{count}）"
+    },
+    "code-editor.todos.add": {
+      "message": "ToDo を追加"
+    },
+    "code-editor.todos.collapse": {
+      "message": "ToDo を折りたたむ"
+    },
+    "code-editor.todos.none": {
+      "message": "ToDo はありません"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "空の ToDo"
+    },
+    "code-editor.todos.done": {
+      "message": "完了にする：{text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "完了にする"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}、{line} 行目"
+    },
+    "code-editor.todos.archived": {
+      "message": "アーカイブ済み"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "すべて削除"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}、{line} 行目、{date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "完全に削除：{text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "復元：{text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "カーソル位置に復元"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "完全に削除"
     },
     "code-editor.snippets.group.own": {
       "message": "マイスニペット"
@@ -4420,6 +4501,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "このワークスペースで {code} を無効化"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "アクターエリア {number} を割り当て"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "エディターのモデルを利用できません。"
@@ -5044,6 +5128,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "補助オブジェクトを非表示（{count}）"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "選択範囲"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "アクターエリア"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "アクターエリア"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "アクターエリアを絞り込む"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "アクターエリアの行"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "エリア {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "アクターエリア {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "（{radius}）"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "半径 {radius}：{side} × {side} タイル"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "半径 {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "固定位置の四角形"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "アクターエリア {number} を塗る"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, other {# 個の四角形}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "プレイヤー {players} 用"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "プレイヤー指定なし"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, other {{name} の配置元を開く、四角形 # 個}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, other {一覧にない四角形がほかに # 個あります}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "すべてのアクターエリア"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "アクターエリア {number} を避ける"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "このマップにはない"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "すべてのアクターエリアを避ける"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "エリア {number} を非表示"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "エリア {number} を表示"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "すべてのアクターエリアを非表示"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "すべてのアクターエリアを表示"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "アクターエリアの一覧を開く"
     },
     "preview-panel.fixtures.label": {
       "message": "開発用の内部テストデータ"

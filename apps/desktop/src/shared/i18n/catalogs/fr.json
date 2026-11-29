@@ -189,6 +189,9 @@
     "app-menu.view.outline-row": {
       "message": "Afficher la barre de structure"
     },
+    "app-menu.view.todos": {
+      "message": "Afficher les tâches"
+    },
     "app-menu.view.inlay-hints": {
       "message": "Afficher les indications dans le code"
     },
@@ -3186,6 +3189,18 @@
     "lint-rule.RMS4013.title": {
       "message": "Pas un terrain"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "Zone d’acteur jamais créée"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "Zone d’acteur inférieure à 1"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "Zone d’acteur créée plus tard"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "Rayon de zone d’acteur ignoré"
+    },
     "map-icon.generate": {
       "message": "Générer l’icône de carte"
     },
@@ -3518,6 +3533,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "Les étapes de génération en direct seront masquées à partir de la prochaine exécution"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "Cette carte n’a aucune zone d’acteur"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "Exécutez la carte pour voir ses zones d’acteur"
     },
     "workbench.bottom-panel.label": {
       "message": "Panneau Problèmes et Sortie"
@@ -4126,7 +4147,7 @@
       "message": "Côte à côte"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "Aperçu derrière l’éditeur"
+      "message": "Superposés"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "Éditeur seul"
@@ -4211,6 +4232,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "Enregistrer comme extrait…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "Attribuer une zone d’acteur"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "Éviter des zones d’acteur…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "Ajouter une tâche"
+    },
+    "code-editor.todos.label": {
+      "message": "Tâches"
+    },
+    "code-editor.todos.title": {
+      "message": "Tâches"
+    },
+    "code-editor.todos.expand": {
+      "message": "Afficher les tâches ({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "Ajouter une tâche"
+    },
+    "code-editor.todos.collapse": {
+      "message": "Masquer les tâches"
+    },
+    "code-editor.todos.none": {
+      "message": "Aucune tâche"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "Tâche vide"
+    },
+    "code-editor.todos.done": {
+      "message": "Marquer comme terminée : {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "Marquer comme terminée"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, ligne {line}"
+    },
+    "code-editor.todos.archived": {
+      "message": "Archivées"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "Tout supprimer"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, ligne {line}, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "Supprimer définitivement : {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "Restaurer : {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "Restaurer au niveau du curseur"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "Supprimer définitivement"
     },
     "code-editor.snippets.group.own": {
       "message": "Mes extraits"
@@ -4412,6 +4493,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "Désactiver {code} dans cet espace de travail"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "Attribuer la zone d’acteur {number}"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "Le modèle de l’éditeur est indisponible."
@@ -5036,6 +5120,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "Masquer les auxiliaires ({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "Sélection"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "Zones d’acteur"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "Zones d’acteur"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "Filtrer les zones d’acteur"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "Lignes des zones d’acteur"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "Zone {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "Zone d’acteur {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "Rayon {radius} : {side} × {side} cases"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "Rayons {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "Un carré à un emplacement fixe"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "Crée la zone d’acteur {number}"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, one {{count} carré} many {{count} carrés} other {{count} carrés}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "Pour les joueurs {players}"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "Pour aucun joueur"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, one {Ouvrir la source de {name}, {count} carré} many {Ouvrir la source de {name}, {count} carrés} other {Ouvrir la source de {name}, {count} carrés}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, one {{count} autre carré non listé} many {{count} autres carrés non listés} other {{count} autres carrés non listés}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "Toutes les zones"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "Éviter la zone d’acteur {number}"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "absente de la carte"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "Éviter toutes les zones d’acteur"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "Masquer la zone {number}"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "Afficher la zone {number}"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "Masquer toutes les zones d’acteur"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "Afficher toutes les zones d’acteur"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "Ouvrir la liste Zones d’acteur"
     },
     "preview-panel.fixtures.label": {
       "message": "Cas de test internes de développement"

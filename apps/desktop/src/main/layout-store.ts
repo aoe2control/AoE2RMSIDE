@@ -24,7 +24,9 @@ import {
   type MapIconRenderLook,
   type MapIconSpawnMarkerStyle,
   type MonacoViewState,
+  type SessionArchivedTodo,
   type SessionBreakpoints,
+  type SessionTodoArchive,
   type ThemePreference,
   type WindowBounds,
   type WindowDisplayFingerprint,
@@ -105,6 +107,9 @@ export const defaultDesktopSession = Object.freeze<DesktopSession>({
   previewStartVisionFogPercent: startVisionFogPercent.default,
   previewSmallTrees: false,
   breakpoints: [],
+  todoArchive: [],
+  todosCollapsed: false,
+  todos: true,
   gameTexturesFirstLinkApplied: false,
   gameTexturesFirstLinkInstallations: [],
   mapIconReliefMode: defaultMapIconRenderInput.relief,
@@ -245,6 +250,10 @@ export class DesktopSessionStore {
 
   updateOutlineRow(outlineRow: boolean): Promise<void> {
     return this.update((session) => ({ ...session, outlineRow }));
+  }
+
+  updateTodos(todos: boolean): Promise<void> {
+    return this.update((session) => ({ ...session, todos }));
   }
 
   updateDeletePermanently(deletePermanently: boolean): Promise<void> {
@@ -401,6 +410,9 @@ export function cloneDefaultDesktopSession(): DesktopSession {
     previewStartVisionFogPercent: startVisionFogPercent.default,
     previewSmallTrees: false,
     breakpoints: [],
+    todoArchive: [],
+    todosCollapsed: false,
+    todos: true,
     gameTexturesFirstLinkApplied: false,
     gameTexturesFirstLinkInstallations: [],
     mapIconReliefMode: defaultMapIconRenderInput.relief,
@@ -591,6 +603,13 @@ export function validateDesktopSession(value: unknown): DesktopSession {
         : validateBoolean(value.previewSmallTrees, 'preview small trees preference'),
     breakpoints:
       value.breakpoints === undefined ? [] : validateSessionBreakpoints(value.breakpoints),
+    todoArchive:
+      value.todoArchive === undefined ? [] : validateSessionTodoArchive(value.todoArchive),
+    todosCollapsed:
+      value.todosCollapsed === undefined
+        ? false
+        : validateBoolean(value.todosCollapsed, 'todos column preference'),
+    todos: value.todos === undefined ? true : validateBoolean(value.todos, 'todos preference'),
     gameTexturesFirstLinkApplied:
       value.gameTexturesFirstLinkApplied === undefined
         ? false
@@ -1087,6 +1106,50 @@ function validatePreviewPerspective(value: unknown): PreviewPerspective {
 function validatePreviewLook(value: unknown): PreviewLook {
   if (!isPreviewLook(value)) throw new Error('preview look is invalid');
   return value;
+}
+
+function validateSessionTodoArchive(value: unknown): SessionTodoArchive[] {
+  if (!Array.isArray(value) || value.length > 256) {
+    throw new Error('saved todo archive is invalid');
+  }
+  const uris = new Set<string>();
+  return value.map((entry: unknown) => {
+    const saved = entry as Partial<SessionTodoArchive> | null;
+    if (
+      !saved ||
+      typeof saved.uri !== 'string' ||
+      saved.uri.length < 1 ||
+      saved.uri.length > 4096 ||
+      uris.has(saved.uri) ||
+      !Array.isArray(saved.entries) ||
+      saved.entries.length > 200 ||
+      !saved.entries.every((todo: unknown) => {
+        const archived = todo as Partial<SessionArchivedTodo> | null;
+        return (
+          !!archived &&
+          typeof archived.text === 'string' &&
+          archived.text.length <= 500 &&
+          Number.isInteger(archived.line) &&
+          archived.line! >= 0 &&
+          archived.line! <= 10_000_000 &&
+          typeof archived.archivedAt === 'number' &&
+          Number.isFinite(archived.archivedAt) &&
+          archived.archivedAt >= 0
+        );
+      })
+    ) {
+      throw new Error('saved todo archive is invalid');
+    }
+    uris.add(saved.uri);
+    return {
+      uri: saved.uri,
+      entries: saved.entries.map((todo) => ({
+        text: todo.text,
+        line: todo.line,
+        archivedAt: todo.archivedAt,
+      })),
+    };
+  });
 }
 
 function validateSessionBreakpoints(value: unknown): SessionBreakpoints[] {

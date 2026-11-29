@@ -320,6 +320,7 @@ export interface PreviewLegendWidths {
 
 export function usePreviewLegendWidth(
   catalog: PreviewLegendCatalog | null | undefined,
+  actorAreas = false,
 ): PreviewLegendWidths | null {
   const objectNames = catalog?.objectNames;
   const terrainNames = catalog?.terrainNames;
@@ -359,12 +360,12 @@ export function usePreviewLegendWidth(
       readout: measure(`600 10px ${family}`, true),
     };
     const panel = previewLegendPanelWidth(
-      { objectNames, terrainNames, objectLabels, terrainLabels },
+      { objectNames, terrainNames, objectLabels, terrainLabels, actorAreas },
       metrics,
     );
     const readout = previewReadoutWidth(metrics);
     return { panel, readout, information: previewInformationWidth(panel, readout) };
-  }, [fontRevision, objectLabels, objectNames, terrainLabels, terrainNames]);
+  }, [actorAreas, fontRevision, objectLabels, objectNames, terrainLabels, terrainNames]);
 }
 
 export function previewLegendMaxHeight(

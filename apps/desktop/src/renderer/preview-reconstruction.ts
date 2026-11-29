@@ -232,6 +232,7 @@ export function reconstructedPreviewResult(
     appearanceInstanceIdsLe: _appearanceIds,
     startVisionLe: _startVision,
     scenario: _scenario,
+    actorAreas: _actorAreas,
     ...shared
   } = template;
   const presentationIds =
@@ -246,6 +247,14 @@ export function reconstructedPreviewResult(
             : {}),
           ...(template.startVisionLe
             ? { startVisionLe: Uint8Array.from(template.startVisionLe) }
+            : {}),
+          ...(template.actorAreas
+            ? {
+                actorAreas: {
+                  totalAreas: template.actorAreas.totalAreas,
+                  recordsLe: Uint8Array.from(template.actorAreas.recordsLe),
+                },
+              }
             : {}),
           ...(template.scenario
             ? {

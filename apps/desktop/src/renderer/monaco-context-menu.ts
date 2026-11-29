@@ -1,4 +1,7 @@
 import { applicationShortcuts, shortcutLabel } from '../shared/application-shortcuts';
+import { avoidActorAreasActionId } from './actor-area-avoid';
+import { assignActorAreaActionId } from './actor-area-blocks';
+import { addTodoActionId } from './editor-todos';
 import { insertSnippetActionId, saveSnippetActionId } from './insert-snippet';
 
 export interface MonacoMenuAction {
@@ -104,6 +107,14 @@ export const rmsEditorMenuActionIds: ReadonlySet<string> = new Set([
   ...sourceEditorMenuActionIds,
   insertSnippetActionId,
   saveSnippetActionId,
+  assignActorAreaActionId,
+  avoidActorAreasActionId,
+  addTodoActionId,
+]);
+
+export const xsEditorMenuActionIds: ReadonlySet<string> = new Set([
+  ...sourceEditorMenuActionIds,
+  addTodoActionId,
 ]);
 
 export const mapTestEditorMenuActionIds: ReadonlySet<string> = new Set([
@@ -120,7 +131,7 @@ export const mapTestEditorMenuActionIds: ReadonlySet<string> = new Set([
 
 const reviewedEditorMenuActionIds: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ['rms', rmsEditorMenuActionIds],
-  ['xs', sourceEditorMenuActionIds],
+  ['xs', xsEditorMenuActionIds],
   ['starlark', mapTestEditorMenuActionIds],
 ]);
 

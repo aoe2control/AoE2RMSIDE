@@ -198,6 +198,7 @@ pub fn run_service<R: Read, W: Write + Send, D: Write>(
                                     breakpoints: true,
                                     start_vision: true,
                                     scenario_data: true,
+                                    actor_areas: true,
                                     xs_start_check: true,
                                     map_test_game_crashes: false,
                                     map_test_xs: false,
@@ -1276,8 +1277,15 @@ fn publish_breakpoint_stop(
             }),
         )
     };
-    let mut message = stop(snapshot);
-    if prost::Message::encoded_len(&message) > rms_protocol::MAX_FRAME_BYTES - 1024 {
+    let limit = rms_protocol::MAX_FRAME_BYTES - 1024;
+    let mut message = stop(snapshot.clone());
+    if prost::Message::encoded_len(&message) > limit {
+        message = stop(snapshot.map(|mut snapshot| {
+            fit_actor_areas(&mut snapshot);
+            snapshot
+        }));
+    }
+    if prost::Message::encoded_len(&message) > limit {
         message = stop(None);
     }
     let _ = send_protocol_batch(writer, vec![message]);
@@ -1294,6 +1302,11 @@ fn framed_generation_response(
     );
     fit_tile_write_runs(&mut response);
     connection_routes::fit_connection_routes(&mut response);
+    if prost::Message::encoded_len(&response) > rms_protocol::MAX_FRAME_BYTES
+        && let Some(Payload::GenerationResponse(generation)) = response.payload.as_mut()
+    {
+        fit_actor_areas(generation);
+    }
     fit_scenario(&mut response);
     fit_start_vision(&mut response);
     xs_start_frame::fit_xs_start(&mut response);
@@ -2859,6 +2872,7 @@ fn protocol_generation_response(
             appearance_instance_ids_le: Vec::new(),
             start_vision_le: Vec::new(),
             scenario: None,
+            actor_areas: encode_actor_areas(&map.actor_areas),
             objects: Some(v1::ObjectColumns {
                 ids_le: encode_u32(map.objects.iter().map(|value| value.object_id.0)),
                 x_le: encode_u32(map.objects.iter().map(|value| value.x_256)),
@@ -3864,6 +3878,38 @@ fn fit_tile_write_runs(message: &mut v1::Envelope) {
     }
 }
 
+const MAXIMUM_REPORTED_ACTOR_AREAS: usize = 65_536;
+
+fn encode_actor_areas(areas: &[rms_engine::ExactActorArea]) -> Option<v1::ActorAreaColumns> {
+    if areas.is_empty() {
+        return None;
+    }
+    let listed = &areas[..areas.len().min(MAXIMUM_REPORTED_ACTOR_AREAS)];
+    let mut records_le = Vec::with_capacity(listed.len() * 24);
+    for area in listed {
+        records_le.extend(area.id.to_le_bytes());
+        records_le.extend(area.center.x.to_le_bytes());
+        records_le.extend(area.center.y.to_le_bytes());
+        records_le.extend(area.radius.to_le_bytes());
+        records_le.extend(area.operation_index.to_le_bytes());
+        records_le.extend([area.player_slot.unwrap_or(u8::MAX), 0, 0, 0]);
+    }
+    Some(v1::ActorAreaColumns {
+        total_areas: u32::try_from(areas.len()).unwrap_or(u32::MAX),
+        records_le,
+    })
+}
+
+fn fit_actor_areas(response: &mut v1::GenerationResponse) {
+    if let Some(areas) = response
+        .map_state
+        .as_mut()
+        .and_then(|state| state.actor_areas.as_mut())
+    {
+        areas.records_le = Vec::new();
+    }
+}
+
 fn encode_cliff_pieces(pieces: &[rms_engine::CliffPiece]) -> Vec<u8> {
     let mut bytes = Vec::with_capacity(pieces.len() * 20);
     for piece in pieces {
@@ -4064,6 +4110,7 @@ fn crash_warnings(
         }),
         predefined: None,
         disabled: &disabled,
+        actor_areas: None,
     };
     let mut warnings = Vec::new();
     for finding in rms_analysis::lint_document(source, &analysis, &environment) {

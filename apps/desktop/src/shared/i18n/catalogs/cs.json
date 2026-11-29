@@ -189,6 +189,9 @@
     "app-menu.view.outline-row": {
       "message": "Zobrazovat řádek osnovy"
     },
+    "app-menu.view.todos": {
+      "message": "Zobrazovat úkoly"
+    },
     "app-menu.view.inlay-hints": {
       "message": "Zobrazovat nápovědy v kódu"
     },
@@ -3186,6 +3189,18 @@
     "lint-rule.RMS4013.title": {
       "message": "Není terén"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "Zóna aktéra se nikde nevytváří"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "Číslo zóny aktéra menší než 1"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "Zóna aktéra se vytváří až později"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "Poloměr zóny aktéra se ignoruje"
+    },
     "map-icon.generate": {
       "message": "Generovat ikonu mapy"
     },
@@ -3518,6 +3533,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "Průběžné fáze generování budou skryty od příštího spuštění"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "Tato mapa nemá žádné zóny aktéra"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "Spusťte mapu, abyste viděli její zóny aktéra"
     },
     "workbench.bottom-panel.label": {
       "message": "Panel Problémy a Výstup"
@@ -4126,7 +4147,7 @@
       "message": "Vedle sebe"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "Náhled za editorem"
+      "message": "Ve vrstvách"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "Jen editor"
@@ -4211,6 +4232,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "Uložit jako fragment…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "Přiřadit zónu aktéra"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "Vyhnout se zónám aktéra…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "Přidat úkol"
+    },
+    "code-editor.todos.label": {
+      "message": "Úkoly"
+    },
+    "code-editor.todos.title": {
+      "message": "Úkoly"
+    },
+    "code-editor.todos.expand": {
+      "message": "Zobrazit úkoly ({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "Přidat úkol"
+    },
+    "code-editor.todos.collapse": {
+      "message": "Sbalit úkoly"
+    },
+    "code-editor.todos.none": {
+      "message": "Žádné úkoly"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "Prázdný úkol"
+    },
+    "code-editor.todos.done": {
+      "message": "Označit jako hotové: {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "Označit jako hotové"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, řádek {line}"
+    },
+    "code-editor.todos.archived": {
+      "message": "Archivované"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "Smazat vše"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, řádek {line}, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "Trvale smazat: {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "Obnovit: {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "Obnovit u kurzoru"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "Trvale smazat"
     },
     "code-editor.snippets.group.own": {
       "message": "Moje fragmenty"
@@ -4412,6 +4493,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "Vypnout {code} v tomto pracovním prostoru"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "Přiřadit zónu aktéra {number}"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "Model editoru není dostupný."
@@ -5036,6 +5120,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "Skrýt pomocné objekty ({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "Výběr"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "Zóny aktéra"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "Zóny aktéra"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "Filtrovat zóny aktéra"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "Řádky zón aktéra"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "Zóna {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "Zóna aktéra {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "Poloměr {radius}: {side} × {side} políček"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "Poloměry {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "Čtverec na pevném místě"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "Vytváří zónu aktéra {number}"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, one {{count} čtverec} few {{count} čtverce} many {{count} čtverce} other {{count} čtverců}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "Pro hráče {players}"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "Bez hráče"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, one {Otevřít zdroj pro {name}, {count} čtverec} few {Otevřít zdroj pro {name}, {count} čtverce} many {Otevřít zdroj pro {name}, {count} čtverce} other {Otevřít zdroj pro {name}, {count} čtverců}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, one {Další {count} čtverec není uveden} few {Další {count} čtverce nejsou uvedeny} many {Dalších {count} čtverce není uvedeno} other {Dalších {count} čtverců není uvedeno}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "Všechny zóny aktéra"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "Vyhnout se zóně aktéra {number}"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "není na této mapě"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "Vyhnout se všem zónám aktéra"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "Skrýt zónu {number}"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "Zobrazit zónu {number}"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "Skrýt všechny zóny aktéra"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "Zobrazit všechny zóny aktéra"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "Otevřít seznam Zóny aktéra"
     },
     "preview-panel.fixtures.label": {
       "message": "Interní vývojové ukázky"

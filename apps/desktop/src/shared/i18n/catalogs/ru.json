@@ -189,6 +189,9 @@
     "app-menu.view.outline-row": {
       "message": "Показывать строку структуры"
     },
+    "app-menu.view.todos": {
+      "message": "Показывать задачи"
+    },
     "app-menu.view.inlay-hints": {
       "message": "Показывать встроенные подсказки"
     },
@@ -3186,6 +3189,18 @@
     "lint-rule.RMS4013.title": {
       "message": "Не тип местности"
     },
+    "lint-rule.RMS4014.title": {
+      "message": "Область актора нигде не создаётся"
+    },
+    "lint-rule.RMS4015.title": {
+      "message": "Номер области актора меньше 1"
+    },
+    "lint-rule.RMS4016.title": {
+      "message": "Область актора создаётся позже"
+    },
+    "lint-rule.RMS4017.title": {
+      "message": "Радиус области актора игнорируется"
+    },
     "map-icon.generate": {
       "message": "Создать значок карты"
     },
@@ -3518,6 +3533,12 @@
     },
     "workbench.preview.stages-hidden-next-run": {
       "message": "Со следующего запуска этапы создания карты будут скрыты"
+    },
+    "workbench.preview.no-actor-areas": {
+      "message": "На этой карте нет областей актора"
+    },
+    "workbench.preview.actor-areas-need-map": {
+      "message": "Запустите карту, чтобы увидеть её области актора"
     },
     "workbench.bottom-panel.label": {
       "message": "Панель проблем и вывода"
@@ -4126,7 +4147,7 @@
       "message": "Рядом друг с другом"
     },
     "code-editor.preview.layout.behind-editor": {
-      "message": "Предпросмотр за редактором"
+      "message": "Слоями"
     },
     "code-editor.preview.layout.editor-only": {
       "message": "Только редактор"
@@ -4211,6 +4232,66 @@
     },
     "code-editor.context-menu.save-snippet": {
       "message": "Сохранить как фрагмент…"
+    },
+    "code-editor.context-menu.assign-actor-area": {
+      "message": "Назначить область актора"
+    },
+    "code-editor.context-menu.avoid-actor-areas": {
+      "message": "Избегать областей актора…"
+    },
+    "code-editor.context-menu.add-todo": {
+      "message": "Добавить задачу"
+    },
+    "code-editor.todos.label": {
+      "message": "Задачи"
+    },
+    "code-editor.todos.title": {
+      "message": "Задачи"
+    },
+    "code-editor.todos.expand": {
+      "message": "Показать задачи ({count})"
+    },
+    "code-editor.todos.add": {
+      "message": "Добавить задачу"
+    },
+    "code-editor.todos.collapse": {
+      "message": "Свернуть задачи"
+    },
+    "code-editor.todos.none": {
+      "message": "Нет задач"
+    },
+    "code-editor.todos.empty-text": {
+      "message": "Пустая задача"
+    },
+    "code-editor.todos.done": {
+      "message": "Отметить как выполненную: {text}"
+    },
+    "code-editor.todos.done-tooltip": {
+      "message": "Отметить как выполненную"
+    },
+    "code-editor.todos.open": {
+      "message": "{text}, строка {line}"
+    },
+    "code-editor.todos.archived": {
+      "message": "В архиве"
+    },
+    "code-editor.todos.delete-all": {
+      "message": "Удалить все"
+    },
+    "code-editor.todos.archived-meta": {
+      "message": "{file}, строка {line}, {date, date, medium}"
+    },
+    "code-editor.todos.delete": {
+      "message": "Удалить безвозвратно: {text}"
+    },
+    "code-editor.todos.restore": {
+      "message": "Восстановить: {text}"
+    },
+    "code-editor.todos.restore-tooltip": {
+      "message": "Восстановить у курсора"
+    },
+    "code-editor.todos.delete-tooltip": {
+      "message": "Удалить безвозвратно"
     },
     "code-editor.snippets.group.own": {
       "message": "Мои фрагменты"
@@ -4412,6 +4493,9 @@
     },
     "code-editor.quick-fix.turn-off-rule": {
       "message": "Отключить {code} в этой рабочей папке"
+    },
+    "code-editor.quick-fix.assign-actor-area": {
+      "message": "Назначить область актора {number}"
     },
     "code-editor.format.reason.model-unavailable": {
       "message": "Модель редактора недоступна."
@@ -5036,6 +5120,84 @@
     },
     "preview-panel.legend.helpers.hide": {
       "message": "Скрыть служебные объекты ({count})"
+    },
+    "preview-panel.legend.tab.selection": {
+      "message": "Выделение"
+    },
+    "preview-panel.legend.tab.actor-areas": {
+      "message": "Области актора"
+    },
+    "preview-panel.actor-areas.label": {
+      "message": "Области актора"
+    },
+    "preview-panel.actor-areas.filter.label": {
+      "message": "Фильтр областей актора"
+    },
+    "preview-panel.actor-areas.rows": {
+      "message": "Строки областей актора"
+    },
+    "preview-panel.actor-areas.heading": {
+      "message": "Область {number}"
+    },
+    "preview-panel.actor-areas.heading-full": {
+      "message": "Область актора {number}"
+    },
+    "preview-panel.actor-areas.heading-radius": {
+      "message": "({radius})"
+    },
+    "preview-panel.actor-areas.radius-detail": {
+      "message": "Радиус {radius}: {side} × {side} клеток"
+    },
+    "preview-panel.actor-areas.radii-detail": {
+      "message": "Радиусы {radii}"
+    },
+    "preview-panel.actor-areas.fixed-square": {
+      "message": "Квадрат в заданном месте"
+    },
+    "preview-panel.actor-areas.paints": {
+      "message": "Создаёт область актора {number}"
+    },
+    "preview-panel.actor-areas.squares": {
+      "message": "{count, plural, one {{count} квадрат} few {{count} квадрата} many {{count} квадратов} other {{count} квадрата}}"
+    },
+    "preview-panel.actor-areas.players": {
+      "message": "Для игроков {players}"
+    },
+    "preview-panel.actor-areas.no-player": {
+      "message": "Без игрока"
+    },
+    "preview-panel.actor-areas.row.open-source": {
+      "message": "{count, plural, one {Открыть исходный код для {name}, {count} квадрат} few {Открыть исходный код для {name}, {count} квадрата} many {Открыть исходный код для {name}, {count} квадратов} other {Открыть исходный код для {name}, {count} квадрата}}"
+    },
+    "preview-panel.actor-areas.unlisted": {
+      "message": "{count, plural, one {Ещё {count} квадрат не показан} few {Ещё {count} квадрата не показаны} many {Ещё {count} квадратов не показано} other {Ещё {count} квадрата не показано}}"
+    },
+    "preview-panel.actor-areas.avoid-all": {
+      "message": "Все области актора"
+    },
+    "preview-panel.actor-areas.avoid": {
+      "message": "Избегать области актора {number}"
+    },
+    "preview-panel.actor-areas.not-on-map": {
+      "message": "нет на этой карте"
+    },
+    "preview-panel.actor-areas.avoid-all-tick": {
+      "message": "Избегать всех областей актора"
+    },
+    "preview-panel.actor-areas.hide": {
+      "message": "Скрыть область {number}"
+    },
+    "preview-panel.actor-areas.show": {
+      "message": "Показать область {number}"
+    },
+    "preview-panel.actor-areas.hide-all": {
+      "message": "Скрыть все области актора"
+    },
+    "preview-panel.actor-areas.show-all": {
+      "message": "Показать все области актора"
+    },
+    "preview-panel.actor-areas.open-list": {
+      "message": "Открыть список «Области актора»"
     },
     "preview-panel.fixtures.label": {
       "message": "Внутренние примеры для разработки"

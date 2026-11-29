@@ -39,6 +39,10 @@ pub const NUMBER_FOR_A_NAME: &str = "RMS4010";
 pub const POSSIBLY_UNDEFINED_NAME: &str = "RMS4011";
 pub const GAME_CAN_CRASH: &str = "RMS4012";
 pub const NOT_A_TERRAIN: &str = "RMS4013";
+pub const ACTOR_AREA_NOT_PAINTED: &str = "RMS4014";
+pub const ACTOR_AREA_BELOW_ONE: &str = "RMS4015";
+pub const ACTOR_AREA_PAINTED_LATER: &str = "RMS4016";
+pub const ACTOR_AREA_RADIUS_IGNORED: &str = "RMS4017";
 
 pub const LINT_RULES: &[LintRule] = &[
     LintRule {
@@ -119,6 +123,30 @@ pub const LINT_RULES: &[LintRule] = &[
         title: "Not a terrain",
         rationale: "Where a command reads a terrain, the game takes the number the name stands for. A built-in name of an object or another kind of thing stands for a number of that kind: above 255 the preview refuses the map, and below that the command gets whichever terrain has that number.",
     },
+    LintRule {
+        code: ACTOR_AREA_NOT_PAINTED,
+        severity: LintSeverity::Warning,
+        title: "Actor area not painted",
+        rationale: "avoid_actor_area and actor_area_to_place_in read the squares that actor_area in a create_object block or create_actor_area painted under the same number. When nothing in the script or its include files paints the number, in any branch, avoiding it does nothing and placing inside it places no object.",
+    },
+    LintRule {
+        code: ACTOR_AREA_BELOW_ONE,
+        severity: LintSeverity::Warning,
+        title: "Actor area below 1",
+        rationale: "The game paints an object's actor area only for numbers of 1 and above; actor_area 0 or a negative number paints nothing, so no other object can avoid it or be placed inside it.",
+    },
+    LintRule {
+        code: ACTOR_AREA_PAINTED_LATER,
+        severity: LintSeverity::Hint,
+        title: "Actor area painted later",
+        rationale: "Objects are placed block by block in the order of the script, and an object sees only the squares painted before its own placement starts, not those of its own copies. An area that only a later block, or the same block, paints does not exist yet when this block is placed. create_actor_area squares exist from the start, wherever the line stands.",
+    },
+    LintRule {
+        code: ACTOR_AREA_RADIUS_IGNORED,
+        severity: LintSeverity::Hint,
+        title: "Actor area radius ignored",
+        rationale: "An actor area number keeps the radius it was first painted with (for the same player), so a later painting of that number with another actor_area_radius still uses the first radius. The rule judges two create_actor_area lines, and two blocks placed for every player, the first one always running before the second.",
+    },
 ];
 
 pub fn lint_rule(code: &str) -> Option<&'static LintRule> {
@@ -181,10 +209,11 @@ pub struct LintEnvironment<'a> {
     pub program: Option<ProgramView<'a>>,
     pub predefined: Option<&'a dyn Fn(&str) -> Predefined>,
     pub disabled: &'a BTreeSet<String>,
+    pub actor_areas: Option<crate::actor_areas::IncludedAreas<'a>>,
 }
 
 impl LintEnvironment<'_> {
-    fn enabled(&self, code: &str) -> bool {
+    pub(crate) fn enabled(&self, code: &str) -> bool {
         !self.disabled.contains(code)
     }
 }
@@ -219,6 +248,17 @@ pub fn lint_document(
     }
     if environment.enabled(GAME_CAN_CRASH) {
         crashing_lines(&document, environment, &mut findings);
+    }
+    if [
+        ACTOR_AREA_NOT_PAINTED,
+        ACTOR_AREA_BELOW_ONE,
+        ACTOR_AREA_PAINTED_LATER,
+        ACTOR_AREA_RADIUS_IGNORED,
+    ]
+    .iter()
+    .any(|code| environment.enabled(code))
+    {
+        crate::actor_areas::actor_area_findings(&document, environment, &mut findings);
     }
     if let Some(view) = &environment.program {
         if environment.enabled(GAME_CAN_CRASH) {
@@ -472,7 +512,7 @@ fn delete_line(line: &Line<'_>) -> LintEdit {
     }
 }
 
-fn overlaps_any(sorted: &[ByteRange], range: ByteRange) -> bool {
+pub(crate) fn overlaps_any(sorted: &[ByteRange], range: ByteRange) -> bool {
     let first = sorted.partition_point(|candidate| candidate.end <= range.start);
     sorted
         .get(first)

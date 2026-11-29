@@ -374,6 +374,7 @@ export function previewLegendPanelWidth(
     terrainNames: readonly { terrainId: number; name: string }[];
     objectLabels?: ReadonlyMap<number, string> | undefined;
     terrainLabels?: ReadonlyMap<number, string> | undefined;
+    actorAreas?: boolean | undefined;
   },
   metrics: PreviewLegendTextMetrics,
 ): number {
@@ -412,6 +413,17 @@ export function previewLegendPanelWidth(
     [t('preview-panel.name.wall-number', { id }), false],
   ] as const) {
     widest = Math.max(widest, metrics.name(unnamed) + (owned ? space + owner : 0));
+  }
+  if (catalog.actorAreas) {
+    const eye = box.iconColumn + box.columnGap;
+    widest = Math.max(
+      widest,
+      metrics.name(t('preview-panel.actor-areas.avoid-all')) + eye,
+      metrics.name(t('preview-panel.actor-areas.heading', { number: '99' })) +
+        space +
+        metrics.muted('(99)') +
+        eye,
+    );
   }
   const count = metrics.count('0'.repeat(previewLegendCountDigits));
   const row = Math.min(
@@ -711,7 +723,7 @@ export function terrainColorSourcesIdentity(
   return hash.toString(16).padStart(8, '0');
 }
 
-function presentedObjectMaterial(
+export function presentedObjectMaterial(
   map: PresentedPreviewResult,
   object: Pick<TopDownObject, 'objectId' | 'owner'> & PreviewCategoryObject,
   visibility: PreviewObjectVisibility,

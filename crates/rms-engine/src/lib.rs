@@ -1517,6 +1517,7 @@ pub struct GeneratedMap {
     pub omitted_placement_records: u32,
     pub world_roster: Option<WorldRoster>,
     pub object_instance_identities: ObjectInstanceIdentities,
+    pub actor_areas: Vec<ExactActorArea>,
 }
 
 impl GeneratedMap {
@@ -1526,11 +1527,14 @@ impl GeneratedMap {
     ) -> Result<Self, GenerationError> {
         let state = boundary.state;
         let tiles = state.dimensions.tile_count()?;
+        let mut terrain = state.terrain.to_vec();
+        let mut layer = boundary.tile_layers.to_vec();
+        exact_terrain::finalize_composite_terrain(&mut terrain, &mut layer, boundary.content)?;
         let map = Self {
             dimensions: state.dimensions,
-            terrain: state.terrain.to_vec(),
+            terrain,
             pre_connection_terrain: state.terrain.to_vec(),
-            layer: vec![0; tiles],
+            layer,
             elevation: state.elevation.to_vec(),
             land_zone: vec![0; tiles],
             terrain_zone: vec![0; tiles],
@@ -1565,6 +1569,7 @@ impl GeneratedMap {
             omitted_placement_records: 0,
             world_roster: None,
             object_instance_identities: ObjectInstanceIdentities::NotModelled,
+            actor_areas: boundary.actor_areas.to_vec(),
         };
         if map.objects.len() != map.object_operation_indices.len()
             || map.cliffs.len() != map.cliff_operation_indices.len()
@@ -3221,6 +3226,7 @@ impl ExactRmsGenerationBackend {
         let cliff_operations = section_operations(input.semantic_program, "cliff_generation");
         if observe_boundaries && !land_operations.is_empty() {
             let no_writers = vec![u32::MAX; tile_count];
+            let no_layers = vec![u16::MAX; tile_count];
             observer.operation_boundary(&OperationBoundary {
                 edge: OperationEdge::Before,
                 stage: VisualStage::Land,
@@ -3233,8 +3239,11 @@ impl ExactRmsGenerationBackend {
                     objects: &[],
                 },
                 tile_operations: &no_writers,
+                tile_layers: &no_layers,
+                content: input.content,
                 object_operations: &[],
                 cliff_operations: &[],
+                actor_areas: &[],
             });
         }
         observer.step_started(ExecutionStep::LandGenerate);
@@ -3285,8 +3294,11 @@ impl ExactRmsGenerationBackend {
                     objects: &[],
                 },
                 tile_operations: &land.tile_operation_indices,
+                tile_layers: &land.elevation_land_id,
+                content: input.content,
                 object_operations: &[],
                 cliff_operations: &[],
+                actor_areas: &[],
             });
         }
         let presentation_land_zone = exact_land::project_search_zones(&land.search_zone);
@@ -3378,6 +3390,7 @@ impl ExactRmsGenerationBackend {
                 elevation: &land.elevation,
                 cliffs: &[],
                 cliff_operations: &[],
+                content: input.content,
             },
         )?;
         observer.step_finished(
@@ -3448,8 +3461,11 @@ impl ExactRmsGenerationBackend {
                     objects: &[],
                 },
                 tile_operations: &land.tile_operation_indices,
+                tile_layers: &land.elevation_land_id,
+                content: input.content,
                 object_operations: &[],
                 cliff_operations: &[],
+                actor_areas: &[],
             });
         }
         observer.step_started(ExecutionStep::CliffsGenerate);
@@ -3500,8 +3516,11 @@ impl ExactRmsGenerationBackend {
                     objects: &[],
                 },
                 tile_operations: &cliff.tile_operation_indices,
+                tile_layers: &cliff.layer,
+                content: input.content,
                 object_operations: &[],
                 cliff_operations: &cliff.cliff_operation_indices,
+                actor_areas: &[],
             });
         }
         emit_exact_cliff_trace(
@@ -3545,6 +3564,7 @@ impl ExactRmsGenerationBackend {
                 elevation: &elevation.elevation,
                 cliffs: &cliff.cliffs,
                 cliff_operations: &cliff.cliff_operation_indices,
+                content: input.content,
             },
         )?;
         observer.step_finished(
@@ -3619,6 +3639,7 @@ impl ExactRmsGenerationBackend {
                 elevation: &terrain.elevation,
                 cliffs: &cliff.cliffs,
                 cliff_operations: &cliff.cliff_operation_indices,
+                content: input.content,
             },
         )?;
         observer.step_finished(
@@ -3759,6 +3780,7 @@ impl ExactRmsGenerationBackend {
                 elevation: &connection.elevation,
                 cliffs: &cliff.cliffs,
                 cliff_operations: &cliff.cliff_operation_indices,
+                content: input.content,
             },
         )?;
         exact_zone::refuse_terrain_past_restriction_tables(&object.terrain, input.content)?;
@@ -4105,6 +4127,7 @@ impl ExactRmsGenerationBackend {
             } else {
                 ObjectInstanceIdentities::SecondCounterObjects
             },
+            actor_areas: object.actor_areas.clone(),
         };
         map.finalize_semantic_hash()?;
         let finalize_stage_hash = presentation_stage_hash(
@@ -5538,6 +5561,7 @@ struct ExecutionStageObserver<'o, 's> {
     elevation: &'s [i16],
     cliffs: &'s [CliffEdge],
     cliff_operations: &'s [u32],
+    content: CompatibleContentView<'s>,
 }
 
 impl StageObserver for ExecutionStageObserver<'_, '_> {
@@ -5572,8 +5596,11 @@ impl StageObserver for ExecutionStageObserver<'_, '_> {
                 objects: view.objects,
             },
             tile_operations: view.tile_operations,
+            tile_layers: view.layer,
+            content: self.content,
             object_operations: view.object_operations,
             cliff_operations: self.cliff_operations,
+            actor_areas: view.actor_areas,
         });
         self.observer.exclude_observation(started.elapsed());
     }

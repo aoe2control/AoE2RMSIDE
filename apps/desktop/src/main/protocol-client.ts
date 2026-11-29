@@ -74,6 +74,7 @@ import {
 } from '../generated/rmside/v1/rmside_pb';
 import { withKnownCrashMarker, type KnownCrashReference } from '../shared/known-crashes';
 import type { PreviewBreakpointAction, PreviewBreakpointStop } from '../shared/breakpoints';
+import { toActorAreaColumn } from '../shared/actor-areas';
 import {
   refusalLocation,
   withRefusalLocationMarker,
@@ -186,7 +187,7 @@ interface PendingRequest {
   reject(error: Error): void;
 }
 
-const protocolVersion = { major: 2, minor: 31, patch: 0 } as const;
+const protocolVersion = { major: 2, minor: 32, patch: 0 } as const;
 
 export class ProtocolResponseError extends Error {
   constructor(
@@ -233,6 +234,7 @@ export class RmsdClient {
   private breakpoints = false;
   private startVision = false;
   private scenarioData = false;
+  private actorAreas = false;
   private readonly installationReads = new InstallationReadQueue({
     isBusy: isInstallationReadersBusy,
   });
@@ -321,6 +323,7 @@ export class RmsdClient {
     this.breakpoints = negotiated.capabilities.breakpoints;
     this.startVision = negotiated.capabilities.startVision;
     this.scenarioData = negotiated.capabilities.scenarioData;
+    this.actorAreas = negotiated.capabilities.actorAreas;
     this.onStatus({ name: 'rmsd', state: 'running' });
   }
 
@@ -602,6 +605,10 @@ export class RmsdClient {
             this.objectInstanceIds,
             this.presentationInstanceIds,
             setup.gameMode,
+            false,
+            false,
+            setup.startingAge,
+            this.actorAreas,
           );
         } catch {
           map = null;
@@ -660,6 +667,7 @@ export class RmsdClient {
       this.startVision,
       this.scenarioData,
       setup.startingAge,
+      this.actorAreas,
     );
     latencyProbe.step(requestId, 'response-convert');
     return result;
@@ -1391,6 +1399,7 @@ function toPreviewResult(
   startVision = false,
   scenarioData = false,
   startingAge: StartingAge = StartingAge.STANDARD,
+  actorAreas = false,
 ): PreviewGenerationResult {
   const map = response.mapState;
   const provenance = response.provenance;
@@ -1530,6 +1539,10 @@ function toPreviewResult(
           ),
         })
       : undefined;
+  const actorAreaColumn =
+    actorAreas && input.backend === 'exact'
+      ? toActorAreaColumn(map.actorAreas, provenance.operations.length)
+      : undefined;
   const xsStart =
     input.backend === 'exact'
       ? toXsStartOutcome(response.xsStart, {
@@ -1553,6 +1566,7 @@ function toPreviewResult(
       : {}),
     ...(startVisionLe ? { startVisionLe } : {}),
     ...(scenario ? { scenario } : {}),
+    ...(actorAreaColumn ? { actorAreas: actorAreaColumn } : {}),
     backendIdentity: input.backend === 'synthetic' ? 'synthetic-generation-v1' : 'exact-rms-v1',
     playerColorIds,
     playerCivilizationIds,

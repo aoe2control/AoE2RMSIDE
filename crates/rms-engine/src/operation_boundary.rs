@@ -1,6 +1,6 @@
-use rms_content::TerrainId;
+use rms_content::{CompatibleContentView, TerrainId};
 
-use crate::{PlacedObject, VisualStage, VisualState};
+use crate::{ExactActorArea, PlacedObject, VisualStage, VisualState};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum OperationEdge {
@@ -15,17 +15,22 @@ pub struct OperationBoundary<'a> {
     pub operations: &'a [u32],
     pub state: VisualState<'a>,
     pub tile_operations: &'a [u32],
+    pub tile_layers: &'a [u16],
+    pub content: CompatibleContentView<'a>,
     pub object_operations: &'a [u32],
     pub cliff_operations: &'a [u32],
+    pub actor_areas: &'a [ExactActorArea],
 }
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct StageView<'a> {
     pub terrain: &'a [TerrainId],
+    pub layer: &'a [u16],
     pub elevation: Option<&'a [i16]>,
     pub tile_operations: &'a [u32],
     pub objects: &'a [PlacedObject],
     pub object_operations: &'a [u32],
+    pub actor_areas: &'a [ExactActorArea],
 }
 
 pub(crate) trait StageObserver {

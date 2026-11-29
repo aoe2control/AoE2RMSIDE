@@ -32,6 +32,7 @@ export interface CompatibilityProfile {
   refreshClosedFromDisk: boolean;
   configuration(section: string | null, context: ExternalConfigurationContext): unknown;
   configurationUsesFolders: boolean;
+  undefinedName?(message: string): string | null;
   testedVersions: readonly string[];
   provisional: boolean;
 }
@@ -57,6 +58,10 @@ const xsc: Omit<CompatibilityProfile, 'displayName'> = {
         }
       : null,
   configurationUsesFolders: true,
+  undefinedName: (message) =>
+    /^(?:UndefinedName:\s*)?Name ([A-Za-z_][A-Za-z0-9_]*) is not defined$/u.exec(
+      message.trim(),
+    )?.[1] ?? null,
   testedVersions: ['0.1.0', '0.1.1'],
   provisional: false,
 };
